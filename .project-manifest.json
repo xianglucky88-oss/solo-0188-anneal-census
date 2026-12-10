@@ -1,0 +1,394 @@
+{
+  "name": "solo-0188-anneal-census",
+  "project_shape": "library",
+  "modules": [
+    {
+      "id": "anneal",
+      "path": "annealcensus/anneal.py",
+      "responsibility": "Drive the annealing schedule without publishing partial stages.",
+      "entries": [
+        "anneal"
+      ]
+    },
+    {
+      "id": "benchmark",
+      "path": "annealcensus/benchmark.py",
+      "responsibility": "Compare a complete or incomplete particle result to its actual target temperature.",
+      "entries": [
+        "compare"
+      ]
+    },
+    {
+      "id": "bits",
+      "path": "annealcensus/bits.py",
+      "responsibility": "Enumerate the finite support and extract active variable indices.",
+      "entries": [
+        "states",
+        "active",
+        "check_state"
+      ]
+    },
+    {
+      "id": "budget",
+      "path": "annealcensus/budget.py",
+      "responsibility": "Keep stage and proposal budgets explicit and distinct.",
+      "entries": [
+        "Budget"
+      ]
+    },
+    {
+      "id": "config",
+      "path": "annealcensus/config.py",
+      "responsibility": "Particle and mutation controls for one reproducible annealing run.",
+      "entries": [
+        "Config"
+      ]
+    },
+    {
+      "id": "detailed_balance",
+      "path": "annealcensus/detailed_balance.py",
+      "responsibility": "Verify symmetric proposal flows on a selected exact state pair.",
+      "entries": [
+        "verify_flow"
+      ]
+    },
+    {
+      "id": "ess",
+      "path": "annealcensus/ess.py",
+      "responsibility": "Effective sample size and monotone incremental weight degeneracy.",
+      "entries": [
+        "effective",
+        "conditional_fraction"
+      ]
+    },
+    {
+      "id": "evidence",
+      "path": "annealcensus/evidence.py",
+      "responsibility": "Combine repeated evidence estimates in linear, rather than logarithmic, units.",
+      "entries": [
+        "combine"
+      ]
+    },
+    {
+      "id": "exact",
+      "path": "annealcensus/exact.py",
+      "responsibility": "Enumerate the finite reference target for independent posterior validation.",
+      "entries": [
+        "exact"
+      ]
+    },
+    {
+      "id": "genealogy",
+      "path": "annealcensus/genealogy.py",
+      "responsibility": "Describe lineage collapse independently from present particle diversity.",
+      "entries": [
+        "lineage"
+      ]
+    },
+    {
+      "id": "initial",
+      "path": "annealcensus/initial.py",
+      "responsibility": "Start particles from the normalized reference with unique lineage IDs.",
+      "entries": [
+        "initialize"
+      ]
+    },
+    {
+      "id": "kernel",
+      "path": "annealcensus/kernel.py",
+      "responsibility": "Metropolis mutation invariant for the current tempered target.",
+      "entries": [
+        "acceptance",
+        "mutate"
+      ]
+    },
+    {
+      "id": "ledger",
+      "path": "annealcensus/ledger.py",
+      "responsibility": "Separate the pre-resampling ESS, mutation work and evidence by stage.",
+      "entries": [
+        "Stage",
+        "Result"
+      ]
+    },
+    {
+      "id": "logs",
+      "path": "annealcensus/logs.py",
+      "responsibility": "Stable log-space reductions for normalized and unnormalized masses.",
+      "entries": [
+        "logsumexp"
+      ]
+    },
+    {
+      "id": "marginal",
+      "path": "annealcensus/marginal.py",
+      "responsibility": "Posterior bit, pair and cardinality measurements from weighted states.",
+      "entries": [
+        "summary"
+      ]
+    },
+    {
+      "id": "mode_mass",
+      "path": "annealcensus/mode_mass.py",
+      "responsibility": "Estimate hard-region mass while retaining the posterior conditioning domain.",
+      "entries": [
+        "mass"
+      ]
+    },
+    {
+      "id": "partition",
+      "path": "annealcensus/partition.py",
+      "responsibility": "Independent exact decomposition by one selected binary feature.",
+      "entries": [
+        "split"
+      ]
+    },
+    {
+      "id": "population",
+      "path": "annealcensus/population.py",
+      "responsibility": "Immutable particles with initial ancestor identities and normalized weights.",
+      "entries": [
+        "Population"
+      ]
+    },
+    {
+      "id": "potentials",
+      "path": "annealcensus/potentials.py",
+      "responsibility": "Binary energy with distinct pair factors and bounded finite coefficients.",
+      "entries": [
+        "Potential"
+      ]
+    },
+    {
+      "id": "priors",
+      "path": "annealcensus/priors.py",
+      "responsibility": "Product Bernoulli priors with exact support and independent sampling.",
+      "entries": [
+        "Prior"
+      ]
+    },
+    {
+      "id": "proposal",
+      "path": "annealcensus/proposal.py",
+      "responsibility": "Single-bit and optional two-bit symmetric neighborhood proposals.",
+      "entries": [
+        "Proposal"
+      ]
+    },
+    {
+      "id": "randomness",
+      "path": "annealcensus/randomness.py",
+      "responsibility": "Derive reproducible random substreams for independently repeated estimates.",
+      "entries": [
+        "stream"
+      ]
+    },
+    {
+      "id": "replicas",
+      "path": "annealcensus/replicas.py",
+      "responsibility": "Repeat annealing on independent stable seeds and report actual completions.",
+      "entries": [
+        "Repeated",
+        "repeat"
+      ]
+    },
+    {
+      "id": "resample",
+      "path": "annealcensus/resample.py",
+      "responsibility": "Systematic and stratified resampling in source-particle order.",
+      "entries": [
+        "parent_indices",
+        "resample"
+      ]
+    },
+    {
+      "id": "schedule",
+      "path": "annealcensus/schedule.py",
+      "responsibility": "Choose a temperature increase from conditional ESS via monotone bisection.",
+      "entries": [
+        "Schedule"
+      ]
+    },
+    {
+      "id": "sensitivity",
+      "path": "annealcensus/sensitivity.py",
+      "responsibility": "Exact thermodynamic score moments for small finite targets.",
+      "entries": [
+        "moments"
+      ]
+    },
+    {
+      "id": "stage",
+      "path": "annealcensus/stage.py",
+      "responsibility": "Perform one atomic power update, optional resampling and kernel sweep.",
+      "entries": [
+        "advance"
+      ]
+    },
+    {
+      "id": "statistics",
+      "path": "annealcensus/statistics.py",
+      "responsibility": "Report where the annealing work was spent and whether resampling dominated.",
+      "entries": [
+        "accounting"
+      ]
+    },
+    {
+      "id": "support_audit",
+      "path": "annealcensus/support_audit.py",
+      "responsibility": "Exact mode reporting and a quantitative particle mode-coverage receipt.",
+      "entries": [
+        "audit"
+      ]
+    },
+    {
+      "id": "target",
+      "path": "annealcensus/target.py",
+      "responsibility": "Power-posterior targets with a normalized reference at zero temperature.",
+      "entries": [
+        "Target"
+      ]
+    },
+    {
+      "id": "verify",
+      "path": "annealcensus/verify.py",
+      "responsibility": "Validate published stage transitions, weight normalization and lineage bookkeeping.",
+      "entries": [
+        "verify"
+      ]
+    },
+    {
+      "id": "weights",
+      "path": "annealcensus/weights.py",
+      "responsibility": "Maintain normalized log weights and publish a distinct evidence increment.",
+      "entries": [
+        "uniform",
+        "reweight",
+        "linear"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "anneal",
+      "name": "按条件 ESS 选择温度",
+      "entry": "anneal",
+      "success": "与小模型精确证据和边际对照",
+      "failure": "有限样本可能漏掉具有后验质量的状态",
+      "verification": "python3 -m annealcensus.demo anneal",
+      "steps": [
+        "按条件 ESS 选择温度",
+        "分阶段重权并估计证据"
+      ],
+      "module_ids": [
+        "target",
+        "anneal",
+        "stage",
+        "schedule",
+        "exact",
+        "benchmark",
+        "ledger"
+      ]
+    },
+    {
+      "id": "constant",
+      "name": "用常数能量从零温直达目标",
+      "entry": "anneal",
+      "success": "一个阶段的对数证据等于常数能量",
+      "failure": "高公共能量偏移下仍需精确归一",
+      "verification": "python3 -m annealcensus.demo constant",
+      "steps": [
+        "用常数能量从零温直达目标",
+        "核对证据增量"
+      ],
+      "module_ids": [
+        "potentials",
+        "weights",
+        "logs",
+        "ess"
+      ]
+    },
+    {
+      "id": "budgets",
+      "name": "分别限制提议和阶段数",
+      "entry": "anneal",
+      "success": "零提议时无阶段，阶段限制时返回合法部分结果",
+      "failure": "部分证据对应实际终止温度",
+      "verification": "python3 -m annealcensus.demo budgets",
+      "steps": [
+        "分别限制提议和阶段数",
+        "检查结束原因和已发布账本"
+      ],
+      "module_ids": [
+        "budget",
+        "config",
+        "ledger",
+        "verify"
+      ]
+    },
+    {
+      "id": "lineages",
+      "name": "使用分层重采样",
+      "entry": "resample",
+      "success": "谱系收缩可核验并保留规范化粒子质量",
+      "failure": "同状态粒子可以有不同祖先",
+      "verification": "python3 -m annealcensus.demo lineages",
+      "steps": [
+        "使用分层重采样",
+        "追踪不同初始祖先与后验模式"
+      ],
+      "module_ids": [
+        "resample",
+        "genealogy",
+        "population",
+        "mode_mass",
+        "support_audit"
+      ]
+    },
+    {
+      "id": "replicas",
+      "name": "从稳定派生种子独立重复",
+      "entry": "repeat",
+      "success": "合并估计接近小模型的枚举值并报告离散度",
+      "failure": "有部分运行时不返回成组终点证据",
+      "verification": "python3 -m annealcensus.demo replicas",
+      "steps": [
+        "从稳定派生种子独立重复",
+        "在证据线性尺度合并"
+      ],
+      "module_ids": [
+        "replicas",
+        "evidence",
+        "randomness",
+        "benchmark"
+      ]
+    },
+    {
+      "id": "balance",
+      "name": "逐边核对可逆流",
+      "entry": "verify_flow",
+      "success": "双向流量、分块后验和温度矩满足数值关系",
+      "failure": "状态与提议规则须在有限支持内",
+      "verification": "python3 -m annealcensus.demo balance",
+      "steps": [
+        "逐边核对可逆流",
+        "按布尔变量拆分精确配分常数"
+      ],
+      "module_ids": [
+        "detailed_balance",
+        "partition",
+        "sensitivity",
+        "kernel",
+        "exact"
+      ]
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "Finite target",
+      "Annealing stage",
+      "Accounting",
+      "Accuracy and cost"
+    ]
+  }
+}

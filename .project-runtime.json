@@ -1,0 +1,36 @@
+{
+  "project_shape": "library",
+  "language": "Python",
+  "runtime": "Python 3.11.2",
+  "source_extensions": [
+    ".py"
+  ],
+  "testing": "deferred",
+  "build_command": "python3 -m compileall -q annealcensus",
+  "workflow_checks": [
+    {
+      "workflow_id": "anneal",
+      "command": "python3 -m annealcensus.demo anneal"
+    },
+    {
+      "workflow_id": "constant",
+      "command": "python3 -m annealcensus.demo constant"
+    },
+    {
+      "workflow_id": "budgets",
+      "command": "python3 -m annealcensus.demo budgets"
+    },
+    {
+      "workflow_id": "lineages",
+      "command": "python3 -m annealcensus.demo lineages"
+    },
+    {
+      "workflow_id": "replicas",
+      "command": "python3 -m annealcensus.demo replicas"
+    },
+    {
+      "workflow_id": "balance",
+      "command": "python3 -m annealcensus.demo balance"
+    }
+  ]
+}
