@@ -37,6 +37,27 @@
       ]
     },
     {
+      "id": "checkpoint",
+      "path": "annealcensus/checkpoint.py",
+      "responsibility": "Versioned, checksummed checkpoints with atomic local publication.",
+      "entries": [
+        "encode_checkpoint",
+        "decode_checkpoint",
+        "save_checkpoint",
+        "load_checkpoint"
+      ]
+    },
+    {
+      "id": "checkpoint_validation",
+      "path": "annealcensus/checkpoint_validation.py",
+      "responsibility": "Validate restored particles, budget receipts and the supported RNG state.",
+      "entries": [
+        "finite",
+        "restore_random",
+        "validate_result"
+      ]
+    },
+    {
       "id": "config",
       "path": "annealcensus/config.py",
       "responsibility": "Particle and mutation controls for one reproducible annealing run.",
@@ -218,6 +239,14 @@
       ]
     },
     {
+      "id": "session",
+      "path": "annealcensus/session.py",
+      "responsibility": "Deterministic, stage-atomic execution with explicit cooperative suspension.",
+      "entries": [
+        "AnnealSession"
+      ]
+    },
+    {
       "id": "stage",
       "path": "annealcensus/stage.py",
       "responsibility": "Perform one atomic power update, optional resampling and kernel sweep.",
@@ -381,6 +410,27 @@
         "kernel",
         "exact"
       ]
+    },
+    {
+      "id": "checkpoint",
+      "name": "断点恢复后精确续算退火粒子",
+      "entry": "AnnealSession.advance",
+      "success": "拆分与恢复后粒子、随机游标、阶段与结果逐项等于同种子连续执行",
+      "failure": "损坏或目标配置不符的检查点须拒绝，写入失败保留原文件",
+      "steps": [
+        "推进到完整阶段边界并封存粒子、谱系、预算和 PRNG 状态",
+        "校验格式和输入指纹，恢复后从同一温度与随机位置推进"
+      ],
+      "verification": "python3 -m annealcensus.demo checkpoint",
+      "module_ids": [
+        "session",
+        "checkpoint",
+        "checkpoint_validation",
+        "stage",
+        "population",
+        "ledger",
+        "randomness"
+      ]
     }
   ],
   "complexity": {
@@ -388,7 +438,8 @@
       "Finite target",
       "Annealing stage",
       "Accounting",
-      "Accuracy and cost"
+      "Accuracy and cost",
+      "断点恢复后精确续算退火粒子"
     ]
   }
 }

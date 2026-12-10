@@ -18,6 +18,10 @@ Stage records distinguish evidence, pre-resampling ESS, mutation attempts and di
 
 Seeded runs are reproducible under the declared runtime. The adaptive particle outputs are estimates. Exact enumeration scales exponentially with the variable count. Rare modes can be missed and a run can terminate before the target temperature.
 
+## 断点恢复后精确续算退火粒子
+
+`AnnealSession.advance(max_stages)` publishes only whole stages. The same stage engine drives `anneal`. A versioned checkpoint binds target and configuration to the last committed particle arrays, stage receipts and generator state. `encode_checkpoint`/`decode_checkpoint` work with bytes and `save_checkpoint`/`load_checkpoint` support local files via atomic replacement. The checksum detects accidental corruption. A failed in-process stage restores its starting random position before propagating the error. Checkpoint size includes the full stage ledger.
+
 ## Module map
 
 | Module | Responsibility |
@@ -54,3 +58,6 @@ Seeded runs are reproducible under the declared runtime. The adaptive particle o
 | `annealcensus/target.py` | Power-posterior targets with a normalized reference at zero temperature. |
 | `annealcensus/verify.py` | Validate published stage transitions, weight normalization and lineage bookkeeping. |
 | `annealcensus/weights.py` | Maintain normalized log weights and publish a distinct evidence increment. |
+| `annealcensus/session.py` | Deterministic, stage-atomic execution with explicit cooperative suspension. |
+| `annealcensus/checkpoint.py` | Versioned, checksummed checkpoints with atomic local publication. |
+| `annealcensus/checkpoint_validation.py` | Validate restored particles, budget receipts and the supported RNG state. |

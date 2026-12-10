@@ -32,5 +32,6 @@ print(run.reason, run.temperature, run.log_evidence)
 | `python3 -m annealcensus.demo lineages` | 谱系收缩可核验并保留规范化粒子质量 |
 | `python3 -m annealcensus.demo replicas` | 合并估计接近小模型的枚举值并报告离散度 |
 | `python3 -m annealcensus.demo balance` | 双向流量、分块后验和温度矩满足数值关系 |
+| `python3 -m annealcensus.demo checkpoint` | 拆分与恢复后粒子、随机游标、阶段与结果逐项等于同种子连续执行 |
 
 See [PROJECT_SPEC.md](PROJECT_SPEC.md) for input contracts and limits.

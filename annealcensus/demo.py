@@ -1,7 +1,7 @@
 """Reproducible offline particle workflows with exact finite-state references."""
 from math import exp, isclose
 import sys
-from . import Config, Potential, Prior, Target, anneal
+from . import Config, Potential, Prior, Target, anneal, AnnealSession, decode_checkpoint, encode_checkpoint
 from .benchmark import compare
 from .budget import Budget
 from .detailed_balance import verify_flow
@@ -15,6 +15,7 @@ from .sensitivity import moments
 from .statistics import accounting
 from .support_audit import audit
 from .verify import verify
+from .schedule import Schedule
 
 
 def target():
@@ -61,6 +62,14 @@ def run(name):
         assert verify_flow(model, 0, 2, .7)
         assert moments(model, 1)[1] >= 0
         print(pieces, moments(model, 1))
+    elif name == 'checkpoint':
+        model = Target(Prior((.2, .6)), Potential((9, -12)))
+        controls = Config(particles=40, schedule=Schedule(.98))
+        session = AnnealSession(model, controls, seed=13)
+        assert session.advance(1).reason == 'paused'
+        resumed = decode_checkpoint(model, controls, encode_checkpoint(session))
+        assert resumed.advance() == anneal(model, controls, seed=13)
+        print(resumed.result.reason, len(resumed.result.stages))
     else:
         raise ValueError(name)
 

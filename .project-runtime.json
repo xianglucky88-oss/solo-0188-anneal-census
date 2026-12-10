@@ -31,6 +31,10 @@
     {
       "workflow_id": "balance",
       "command": "python3 -m annealcensus.demo balance"
+    },
+    {
+      "workflow_id": "checkpoint",
+      "command": "python3 -m annealcensus.demo checkpoint"
     }
   ]
 }
