@@ -22,6 +22,18 @@ Seeded runs are reproducible under the declared runtime. The adaptive particle o
 
 `AnnealSession.advance(max_stages)` publishes only whole stages. The same stage engine drives `anneal`. A versioned checkpoint binds target and configuration to the last committed particle arrays, stage receipts and generator state. `encode_checkpoint`/`decode_checkpoint` work with bytes and `save_checkpoint`/`load_checkpoint` support local files via atomic replacement. The checksum detects accidental corruption. A failed in-process stage restores its starting random position before propagating the error. Checkpoint size includes the full stage ledger.
 
+## 分站合批的顺序无关批次重采样
+
+`Config.resampling='batch'`（别名 `census`、`batch-census`、`order-independent`）启用 `annealcensus.batch` 的批次引擎；默认仍为 `systematic`，既有路径与结果保持不变。
+
+- 以每次加权后的**全批粒子**为唯一输入，输出总数沿用本轮 `Config.particles`。
+- 每个状态的抽中数 `n_s` 与每个初始谱系的抽中数 `n_a` 在每次抽取中都只取各自期望 `E_s=N·W_s`、`E_a=N·W_a` 的向下或向上取整值。
+- 每个状态×谱系交叉组记录期望配额 `E_{s,a}=N·W_{s,a}`；抽取由一个记录在案的随机条件驱动：先按规范 `(state, lineage)` 序做系统网格（状态块连续，状态边际天然取整且单元无偏），再以最小改动的受控取整流修复谱系边际；大批次退化为带条件随机 tie-break 的下界环流。同一随机条件下算法是规范批次的纯函数。
+- `Population.identities` 携带调用方可对照的稳定粒子身份；初始粒子为 `founder-######`，每个后代获得唯一 `stage-xxxx:child-######` 身份，`BatchDraw.offspring` 记录每个输出槽的来源身份与同源副本序号，因此同一初始谱系内的不同粒子仍可区分。
+- 交换分片拼接顺序（四数组连同身份一起重排）不改变同一条件下的实际后代来源、重采样群体与均匀权后验；`BatchDraw` 保存 `condition` 与规范 `sources`，`replay_draw`/`replay_stage` 可逐位重放。
+- 每个已发布 `Stage` 增加 `seq`、`stage_id`（`stage-0001` 形式）与 `trace`：`StageTrace` 含加权后、重采样后、移动后三个 `ShareSnapshot`（状态/谱系/交叉组的份额与计数，规范排序）以及批次 `BatchDraw` 回执。调用方在收到结果后再按状态或谱系查询份额。
+- 检查点内嵌完整 trace 与 draw；保存前已提交阶段在恢复后仍可用同一 `stage_id` 核对三时点与后代来源，且续算结果与同种子连续执行逐项相等。旧版检查点（无 `seq/stage_id/trace`、无 `identities`）仍可解码、读取并续算；其历史阶段经 `replay_statuses` 明确标记为 `legacy_checkpoint`/不可重放，严格 `replay_stage` 抛出 `ReplayUnavailable`。
+
 ## Module map
 
 | Module | Responsibility |
@@ -49,7 +61,8 @@ Seeded runs are reproducible under the declared runtime. The adaptive particle o
 | `annealcensus/proposal.py` | Single-bit and optional two-bit symmetric neighborhood proposals. |
 | `annealcensus/randomness.py` | Derive reproducible random substreams for independently repeated estimates. |
 | `annealcensus/replicas.py` | Repeat annealing on independent stable seeds and report actual completions. |
-| `annealcensus/resample.py` | Systematic and stratified resampling in source-particle order. |
+| `annealcensus/resample.py` | Systematic and stratified resampling in source-particle order; re-exports the batch engine. |
+| `annealcensus/batch.py` | Order-independent batch controlled rounding, stable identities, three-point share snapshots, draw receipts and replay. |
 | `annealcensus/schedule.py` | Choose a temperature increase from conditional ESS via monotone bisection. |
 | `annealcensus/sensitivity.py` | Exact thermodynamic score moments for small finite targets. |
 | `annealcensus/stage.py` | Perform one atomic power update, optional resampling and kernel sweep. |

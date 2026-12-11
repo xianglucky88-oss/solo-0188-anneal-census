@@ -5,4 +5,6 @@ from .weights import uniform
 
 def initialize(target, particles, random):
     weights = uniform(particles)
-    return Population(tuple(target.prior.draw(random) for _ in range(particles)), tuple(range(particles)), weights)
+    states = tuple(target.prior.draw(random) for _ in range(particles))
+    identities = tuple(f'founder-{index:06d}' for index in range(particles))
+    return Population(states, tuple(range(particles)), weights, identities)

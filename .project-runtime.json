@@ -25,6 +25,10 @@
       "command": "python3 -m annealcensus.demo lineages"
     },
     {
+      "workflow_id": "batch",
+      "command": "python3 -m annealcensus.demo batch"
+    },
+    {
       "workflow_id": "replicas",
       "command": "python3 -m annealcensus.demo replicas"
     },

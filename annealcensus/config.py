@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from .proposal import Proposal
 from .schedule import Schedule
 from .budget import Budget
+from .batch import BATCH_METHOD_ALIASES
 
 
 @dataclass(frozen=True)
@@ -20,5 +21,5 @@ class Config:
             raise ValueError('unsupported particle count')
         if type(self.sweeps) is not int or self.sweeps < 0 or not 0 <= self.resample_below <= 1:
             raise ValueError('invalid mutation or resampling controls')
-        if self.resampling not in ('systematic', 'stratified'):
+        if self.resampling not in ('systematic', 'stratified', *BATCH_METHOD_ALIASES):
             raise ValueError('invalid resampling method')

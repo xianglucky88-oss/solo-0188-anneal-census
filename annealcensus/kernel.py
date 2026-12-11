@@ -19,4 +19,5 @@ def mutate(target, population, temperature, proposal, sweeps, random):
                 state = next_state
                 accepted += 1
         output.append(state)
-    return Population(tuple(output), population.ancestors, population.log_weights), accepted
+    return Population(tuple(output), population.ancestors, population.log_weights,
+                      population.identities), accepted

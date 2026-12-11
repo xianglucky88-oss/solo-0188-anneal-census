@@ -216,10 +216,38 @@
     {
       "id": "resample",
       "path": "annealcensus/resample.py",
-      "responsibility": "Systematic and stratified resampling in source-particle order.",
+      "responsibility": "Systematic and stratified resampling in source-particle order; re-exports the batch engine.",
       "entries": [
         "parent_indices",
-        "resample"
+        "resample",
+        "batch_resample",
+        "draw_batch",
+        "replay_draw"
+      ]
+    },
+    {
+      "id": "batch",
+      "path": "annealcensus/batch.py",
+      "responsibility": "Order-independent batch controlled rounding with stable particle identities, three-point share snapshots and replayable draw receipts.",
+      "entries": [
+        "batch_resample",
+        "draw_batch",
+        "allocate_cells",
+        "verify_draw",
+        "replay_draw",
+        "replay_stage",
+        "classify_stage",
+        "replay_result",
+        "replay_statuses",
+        "find_stage",
+        "share_snapshot",
+        "build_trace",
+        "BatchDraw",
+        "StageTrace",
+        "ShareSnapshot",
+        "ReplayReport",
+        "ReplayUnavailable",
+        "BATCH_METHOD"
       ]
     },
     {
@@ -372,6 +400,32 @@
         "population",
         "mode_mass",
         "support_audit"
+      ]
+    },
+    {
+      "id": "batch",
+      "name": "分片顺序无关的批次重采样与可核对回放",
+      "entry": "run_batch",
+      "success": "状态与谱系抽中数只取期望的向上或向下取整，交叉组期望等于权重乘粒子数；交换分片顺序不改变后代来源与重采样结果；三时点份额可核对、抽取可重放；检查点续算一致，旧检查点阶段明确标记不可重放",
+      "failure": "浮点边界或超大批次下受控取整仍须满足全部边际约束并给出可重放记录",
+      "verification": "python3 -m annealcensus.demo batch",
+      "steps": [
+        "以每次加权后的全批粒子为准，按规范身份与分组做批次受控取整",
+        "交接调用方可对照的稳定粒子身份，记录每个后代的实际来源与随机条件",
+        "分别核对加权后、重采样后、移动后三时点份额并重放该次抽取",
+        "经现有检查点交接续算，按同一阶段标识复核保存前完整记录；旧检查点标记不可重放"
+      ],
+      "module_ids": [
+        "batch",
+        "resample",
+        "stage",
+        "ledger",
+        "session",
+        "checkpoint",
+        "checkpoint_validation",
+        "population",
+        "config",
+        "verify"
       ]
     },
     {

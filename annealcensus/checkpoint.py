@@ -59,7 +59,15 @@ def decode_checkpoint(target, config, encoded):
         population = Population(**body['population'])
         if not isinstance(body['records'], list) or len(body['records']) > config.budget.stages:
             raise ValueError('checkpoint exceeds the stage budget')
-        records = tuple(Stage(**record) for record in body['records'])
+        records = []
+        for index, record_data in enumerate(body['records'], start=1):
+            # Checkpoints written before batch receipts lack stage identity and
+            # trace; give them a stable positional id so they can be reported
+            # as historical (non-replayable) stages.
+            if 'stage_id' not in record_data:
+                record_data = {**record_data, 'seq': index, 'stage_id': f'stage-{index:04d}'}
+            records.append(Stage(**record_data))
+        records = tuple(records)
         session = AnnealSession.__new__(AnnealSession)
         session._restore(target, config, population, records, body['reason'], random)
         validate_result(session)
