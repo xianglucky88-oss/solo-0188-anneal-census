@@ -1,7 +1,11 @@
 """Reproducible offline particle workflows with exact finite-state references."""
 from math import exp, isclose
 import sys
-from . import Config, Potential, Prior, Target, anneal, AnnealSession, decode_checkpoint, encode_checkpoint
+from . import (BitRoles, CensusConfig, CensusSession, Config, Potential, Prior, Target,
+               TemperatureGrid, Tolerances, anneal, AnnealSession, decode_checkpoint,
+               decode_handoff, encode_checkpoint, encode_handoff, check_run,
+               make_handoff, make_shards, run_census, run_sharded, restore_states,
+               held_bits_unchanged, model_fingerprint, roles_fingerprint)
 from .benchmark import compare
 from .budget import Budget
 from .detailed_balance import verify_flow
@@ -10,6 +14,7 @@ from .genealogy import lineage
 from .mode_mass import mass
 from .partition import split
 from .proposal import Proposal
+from .quantile import quantile_population
 from .replicas import repeat
 from .sensitivity import moments
 from .statistics import accounting
@@ -70,6 +75,49 @@ def run(name):
         resumed = decode_checkpoint(model, controls, encode_checkpoint(session))
         assert resumed.advance() == anneal(model, controls, seed=13)
         print(resumed.result.reason, len(resumed.result.stages))
+    elif name == 'census':
+        model = Target(Prior((.3, .5, .55, .6, .4)),
+                       Potential((-1, 3, -2, 2, 1), ((0, 2, 4), (1, 3, 2))))
+        roles = BitRoles(5, held=(3, 4))
+        grid = TemperatureGrid(tuple(round(.1 * k, 12) for k in range(1, 11)), fraction=.8)
+        controls = CensusConfig(grid=grid, roles=roles, particles=200, sweeps=2)
+        central = run_census(model, controls, seed=17)
+        # Split stations into shards: the delivered run must be bit-identical.
+        for shard_count in (1, 4):
+            sharded_run = run_sharded(model, controls, shard_count, seed=17)
+            assert sharded_run.population.states == central.population.states
+            assert sharded_run.population.log_weights == central.population.log_weights
+            assert sharded_run.legs == central.legs and sharded_run.reports == central.reports
+        # Held report-only bits never move along any lineage.
+        initial = quantile_population(model, controls.particles, 17, roles)
+        preservation = held_bits_unchanged(
+            roles, initial.states, central.population.states, central.population.ancestors)
+        assert preservation['preserved']
+        # External handoff packs only mobile bits; held bits come from the bank.
+        fingerprints = (model_fingerprint(model), roles_fingerprint(roles))
+        ids = make_shards(controls.particles, 4)[0].indices
+        handoff = make_handoff(fingerprints, roles, central.temperature,
+                               len(central.legs) - 1, central.legs[-1].grid_index,
+                               central.population, ids)
+        restored = decode_handoff(encode_handoff(handoff), roles, fingerprints)
+        assert restore_states(roles, restored) == tuple(central.population.states[i] for i in ids)
+        # Every delivered temperature is checked against the exact full model.
+        verdict = check_run(model, central,
+                            Tolerances(evidence=.5, weight=1e-9, probability=.2), 'target')
+        assert central.complete and verdict['passed'] and verdict['stop']['reason'] == 'target'
+        # A resumed run from a partial checkpoint reproduces the whole run.
+        session = CensusSession(model, controls, seed=17)
+        session.advance(max_legs=2)
+        from .census_checkpoint import encode_census_checkpoint, decode_census_checkpoint
+        payload = encode_census_checkpoint(model, controls, session.result,
+                                           session.identities, 17)
+        partial, seed, identities = decode_census_checkpoint(payload, model, controls)
+        resumed = CensusSession.from_checkpoint(model, controls, partial, identities, seed).advance()
+        assert resumed.population.states == central.population.states
+        assert resumed.legs == central.legs and resumed.reports == central.reports
+        print({'legs': len(central.legs), 'temperatures': [round(r.temperature, 2) for r in central.reports],
+               'log_evidence': round(central.log_evidence, 4), 'handoff_mobile_bits': len(roles.mobile),
+               'checks': len(verdict['temperatures'])})
     else:
         raise ValueError(name)
 
