@@ -4,6 +4,7 @@ import sys
 from . import Config, Potential, Prior, Target, anneal, AnnealSession, decode_checkpoint, encode_checkpoint
 from .benchmark import compare
 from .budget import Budget
+from .census import Census, Request
 from .detailed_balance import verify_flow
 from .exact import exact
 from .genealogy import lineage
@@ -70,6 +71,32 @@ def run(name):
         resumed = decode_checkpoint(model, controls, encode_checkpoint(session))
         assert resumed.advance() == anneal(model, controls, seed=13)
         print(resumed.result.reason, len(resumed.result.stages))
+    elif name == 'census':
+        first = Target(Prior((.4, .7)), Potential((1.0, -.2), ((0, 1, .8),)))
+        second = Target(Prior((.3, .6, .5)), Potential((-.5, 1.5, .7), ((0, 2, 1.2), (1, 2, -.6))))
+        requests = tuple(Request(model, min(model.potential.score(state) for state in range(1 << model.width)),
+                                max(model.potential.score(state) for state in range(1 << model.width)))
+                         for model in (first, second))
+        controls = Config(particles=120, budget=Budget(stages=40, proposals=10**9))
+        batch = Census(requests, 10**7, (0.35, 0.35), confidence=.9, seed=4)
+        tables = ((.25, .5, .75, 1.0), (.1, .5, 1.0))
+        snapshot, delivered = batch.publish(), []
+        while not snapshot.done:
+            plans = batch.round(controls, tables=tables)
+            if not plans:
+                break
+            reports = [plan.run() for plan in plans]
+            delivered.extend(reports)
+            for report in reversed(reports):
+                snapshot = batch.submit(report)
+        truth = tuple(exact(model)[0] for model in (first, second))
+        assert snapshot.done and snapshot.reason == 'precision'
+        assert all(estimate.half_width <= .35 and estimate.low <= value <= estimate.high
+                   for estimate, value in zip(snapshot.estimates, map(exp, truth)))
+        # Repeated delivery of a completed trial keeps the published estimates.
+        assert batch.submit(delivered[-1]) == snapshot
+        print(snapshot.reason, snapshot.spent, [(estimate.trials, round(estimate.mean, 2))
+                                                for estimate in snapshot.estimates])
     else:
         raise ValueError(name)
 

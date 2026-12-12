@@ -37,6 +37,21 @@
       ]
     },
     {
+      "id": "census",
+      "path": "annealcensus/census.py",
+      "responsibility": "Estimate a batch of request evidences in natural units with simultaneous intervals.",
+      "entries": [
+        "Census",
+        "Request",
+        "TrialPlan",
+        "Report",
+        "Estimate",
+        "Snapshot",
+        "AllowanceError",
+        "CensusError"
+      ]
+    },
+    {
       "id": "checkpoint",
       "path": "annealcensus/checkpoint.py",
       "responsibility": "Versioned, checksummed checkpoints with atomic local publication.",
@@ -393,6 +408,28 @@
       ]
     },
     {
+      "id": "census",
+      "name": "整批原尺度证据与同时置信区间",
+      "entry": "Census.publish",
+      "success": "各请求区间同时覆盖枚举证据，乱序与重送不改变估计，精度达标即停止",
+      "failure": "额度不足时保留最后区间与实耗，温度表或提议成本不符的试验不得计入",
+      "verification": "python3 -m annealcensus.demo census",
+      "steps": [
+        "按声明势能界冻结温度表、试验身份与完整提议成本",
+        "按派发顺序前缀汇总完整试验并公布同时区间",
+        "按半宽判断精度并在达标或额度耗尽时停止"
+      ],
+      "module_ids": [
+        "census",
+        "budget",
+        "config",
+        "evidence",
+        "randomness",
+        "exact",
+        "stage"
+      ]
+    },
+    {
       "id": "balance",
       "name": "逐边核对可逆流",
       "entry": "verify_flow",
@@ -439,7 +476,8 @@
       "Annealing stage",
       "Accounting",
       "Accuracy and cost",
-      "断点恢复后精确续算退火粒子"
+      "断点恢复后精确续算退火粒子",
+      "整批原尺度证据与同时置信区间"
     ]
   }
 }

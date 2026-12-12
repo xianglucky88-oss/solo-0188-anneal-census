@@ -31,6 +31,7 @@ print(run.reason, run.temperature, run.log_evidence)
 | `python3 -m annealcensus.demo budgets` | 零提议时无阶段，阶段限制时返回合法部分结果 |
 | `python3 -m annealcensus.demo lineages` | 谱系收缩可核验并保留规范化粒子质量 |
 | `python3 -m annealcensus.demo replicas` | 合并估计接近小模型的枚举值并报告离散度 |
+| `python3 -m annealcensus.demo census` | 整批原尺度区间同时覆盖、乱序与重送不改变估计，精度达标即停止 |
 | `python3 -m annealcensus.demo balance` | 双向流量、分块后验和温度矩满足数值关系 |
 | `python3 -m annealcensus.demo checkpoint` | 拆分与恢复后粒子、随机游标、阶段与结果逐项等于同种子连续执行 |
 

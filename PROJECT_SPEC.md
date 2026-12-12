@@ -22,6 +22,16 @@ Seeded runs are reproducible under the declared runtime. The adaptive particle o
 
 `AnnealSession.advance(max_stages)` publishes only whole stages. The same stage engine drives `anneal`. A versioned checkpoint binds target and configuration to the last committed particle arrays, stage receipts and generator state. `encode_checkpoint`/`decode_checkpoint` work with bytes and `save_checkpoint`/`load_checkpoint` support local files via atomic replacement. The checksum detects accidental corruption. A failed in-process stage restores its starting random position before propagating the error. Checkpoint size includes the full stage ledger.
 
+## 整批原尺度证据与同时置信区间
+
+`Census` estimates evidence for several requests at once in linear units. A `Request` carries one `Target` plus the caller's finite lower and upper bounds on its potential energy; the bounds must enclose every potential score on the finite support, which fixes the natural-scale enclosure `[exp(lower), exp(upper)]` of the evidence.
+
+A trial is eligible only when a `TrialPlan` was frozen before dispatch. The plan fixes the temperature table, the estimator identity and the complete proposal cost. Every worker may use a different table, but it must increase strictly, start above zero and end at the target temperature one; `dispatch` reserves the plan's whole cost from the batch allowance, so every proposal the table implies is covered before the worker starts. `TrialPlan.run` produces the eligible estimate as `exp` of the summed stage evidence increments, an unbiased natural-scale estimate starting from the prior; the same plan always reproduces the same estimate from its seed.
+
+After every report, `publish` gives each request's evidence mean and interval. Each request's eligible trials are the longest dispatch-order prefix of complete reports, so out-of-order reports and resends leave estimates, intervals and stopping decisions unchanged for the same completed trials, and a completed trial may not be redelivered with a different estimate. Intervals are bounded empirical-Bernstein intervals scaled by the declared enclosure and applied to the request's pooled trials, so heterogeneous worker tables remain valid; the interval published after `n` eligible trials spends level `(1 - confidence) / (R·n·(n+1))` over `R` requests, so all requests' intervals cover their true values simultaneously with probability at least `confidence` at every publication. Before any trial completes, the deterministic enclosure is published.
+
+Precision is judged by interval half-width. Once every request meets its required half-width the batch stops. If the allowance runs out first, the last published snapshot is kept with its intervals and with both the reserved and actually spent proposal counts; `round` stops dispatching once no needed trial fits the remaining allowance. A constant potential is exactly known from the bounds and needs no trial. Because the empirical-Bernstein radius scales with the declared enclosure width, useful half-widths require bounds that are close to the actual potential range.
+
 ## Module map
 
 | Module | Responsibility |
@@ -30,6 +40,7 @@ Seeded runs are reproducible under the declared runtime. The adaptive particle o
 | `annealcensus/benchmark.py` | Compare a complete or incomplete particle result to its actual target temperature. |
 | `annealcensus/bits.py` | Enumerate the finite support and extract active variable indices. |
 | `annealcensus/budget.py` | Keep stage and proposal budgets explicit and distinct. |
+| `annealcensus/census.py` | Estimate a batch of request evidences in natural units with simultaneous intervals. |
 | `annealcensus/config.py` | Particle and mutation controls for one reproducible annealing run. |
 | `annealcensus/detailed_balance.py` | Verify symmetric proposal flows on a selected exact state pair. |
 | `annealcensus/ess.py` | Effective sample size and monotone incremental weight degeneracy. |

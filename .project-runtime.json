@@ -29,6 +29,10 @@
       "command": "python3 -m annealcensus.demo replicas"
     },
     {
+      "workflow_id": "census",
+      "command": "python3 -m annealcensus.demo census"
+    },
+    {
       "workflow_id": "balance",
       "command": "python3 -m annealcensus.demo balance"
     },
