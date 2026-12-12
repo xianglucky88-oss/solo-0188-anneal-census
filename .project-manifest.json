@@ -214,6 +214,21 @@
       ]
     },
     {
+      "id": "replica_exchange",
+      "path": "annealcensus/replica_exchange.py",
+      "responsibility": "Optimize constrained adjacent-temperature exchange schedules, replay deterministic exchange rounds, and reconcile deduplicated distributed reports.",
+      "entries": [
+        "plan_schedule",
+        "parse_planning",
+        "load_exchange_input",
+        "simulate",
+        "run_exchange",
+        "ReportLedger",
+        "compare_reports",
+        "main"
+      ]
+    },
+    {
       "id": "resample",
       "path": "annealcensus/resample.py",
       "responsibility": "Systematic and stratified resampling in source-particle order.",

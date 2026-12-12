@@ -1,0 +1,358 @@
+{
+  "status": "completed",
+  "schedule": {
+    "status": "feasible",
+    "rounds": [
+      {
+        "round": 0,
+        "selected_edges": [
+          "0-1"
+        ],
+        "attempts": [
+          {
+            "edge": "0-1",
+            "cost": 2,
+            "cost_rational": "2/1"
+          }
+        ],
+        "round_cost": 2,
+        "round_cost_rational": "2/1"
+      },
+      {
+        "round": 1,
+        "selected_edges": [
+          "0-1"
+        ],
+        "attempts": [
+          {
+            "edge": "0-1",
+            "cost": 2,
+            "cost_rational": "2/1"
+          }
+        ],
+        "round_cost": 2,
+        "round_cost_rational": "2/1"
+      },
+      {
+        "round": 2,
+        "selected_edges": [
+          "1-2"
+        ],
+        "attempts": [
+          {
+            "edge": "1-2",
+            "cost": 3,
+            "cost_rational": "3/1"
+          }
+        ],
+        "round_cost": 3,
+        "round_cost_rational": "3/1"
+      },
+      {
+        "round": 3,
+        "selected_edges": [
+          "1-2"
+        ],
+        "attempts": [
+          {
+            "edge": "1-2",
+            "cost": 3,
+            "cost_rational": "3/1"
+          }
+        ],
+        "round_cost": 3,
+        "round_cost_rational": "3/1"
+      }
+    ],
+    "total_cost": 10,
+    "total_cost_rational": "10/1",
+    "attempt_counts": {
+      "0-1": 2,
+      "1-2": 2
+    }
+  },
+  "target_temperature_index": 2,
+  "observation_means": [
+    0.6666666666666666
+  ],
+  "observation_means_rational": [
+    "2/3"
+  ],
+  "sampled_means": [
+    0.5
+  ],
+  "sampled_means_rational": [
+    "1/2"
+  ],
+  "gradient": [
+    0.16666666666666666
+  ],
+  "gradient_rational": [
+    "1/6"
+  ],
+  "confirmed_rounds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "replica_temperature_history": {
+    "alpha": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "beta": [
+      0,
+      1,
+      2,
+      2
+    ],
+    "gamma": [
+      2,
+      2,
+      1,
+      1
+    ]
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "moved_states": [
+        0,
+        1,
+        0
+      ],
+      "final_states": [
+        1,
+        0,
+        0
+      ],
+      "replica_ids": [
+        "beta",
+        "alpha",
+        "gamma"
+      ],
+      "replica_temperatures": {
+        "beta": 0,
+        "alpha": 1,
+        "gamma": 2
+      },
+      "attempts": [
+        {
+          "round": 0,
+          "edge": "0-1",
+          "pair": [
+            0,
+            1
+          ],
+          "cost": 2,
+          "cost_rational": "2/1",
+          "states_after_moves": [
+            0,
+            1
+          ],
+          "ordered_state_pair": [
+            0,
+            1
+          ],
+          "probability": 0.6666666666666666,
+          "probability_rational": "2/3",
+          "quantile": 0.1,
+          "quantile_rational": "1/10",
+          "accepted": true,
+          "states_after_exchange": [
+            1,
+            0
+          ],
+          "replica_ids_after": [
+            "beta",
+            "alpha"
+          ],
+          "issues": []
+        }
+      ],
+      "confirmed": true,
+      "issues": []
+    },
+    {
+      "round": 1,
+      "moved_states": [
+        1,
+        0,
+        0
+      ],
+      "final_states": [
+        0,
+        1,
+        0
+      ],
+      "replica_ids": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "replica_temperatures": {
+        "alpha": 0,
+        "beta": 1,
+        "gamma": 2
+      },
+      "attempts": [
+        {
+          "round": 1,
+          "edge": "0-1",
+          "pair": [
+            0,
+            1
+          ],
+          "cost": 2,
+          "cost_rational": "2/1",
+          "states_after_moves": [
+            1,
+            0
+          ],
+          "ordered_state_pair": [
+            1,
+            0
+          ],
+          "probability": 0.75,
+          "probability_rational": "3/4",
+          "quantile": 0.5,
+          "quantile_rational": "1/2",
+          "accepted": true,
+          "states_after_exchange": [
+            0,
+            1
+          ],
+          "replica_ids_after": [
+            "alpha",
+            "beta"
+          ],
+          "issues": []
+        }
+      ],
+      "confirmed": true,
+      "issues": []
+    },
+    {
+      "round": 2,
+      "moved_states": [
+        0,
+        1,
+        0
+      ],
+      "final_states": [
+        0,
+        0,
+        1
+      ],
+      "replica_ids": [
+        "alpha",
+        "gamma",
+        "beta"
+      ],
+      "replica_temperatures": {
+        "alpha": 0,
+        "gamma": 1,
+        "beta": 2
+      },
+      "attempts": [
+        {
+          "round": 2,
+          "edge": "1-2",
+          "pair": [
+            1,
+            2
+          ],
+          "cost": 3,
+          "cost_rational": "3/1",
+          "states_after_moves": [
+            1,
+            0
+          ],
+          "ordered_state_pair": [
+            1,
+            0
+          ],
+          "probability": 0.6666666666666666,
+          "probability_rational": "2/3",
+          "quantile": 0.25,
+          "quantile_rational": "1/4",
+          "accepted": true,
+          "states_after_exchange": [
+            0,
+            1
+          ],
+          "replica_ids_after": [
+            "gamma",
+            "beta"
+          ],
+          "issues": []
+        }
+      ],
+      "confirmed": true,
+      "issues": []
+    },
+    {
+      "round": 3,
+      "moved_states": [
+        0,
+        0,
+        1
+      ],
+      "final_states": [
+        0,
+        0,
+        1
+      ],
+      "replica_ids": [
+        "alpha",
+        "gamma",
+        "beta"
+      ],
+      "replica_temperatures": {
+        "alpha": 0,
+        "gamma": 1,
+        "beta": 2
+      },
+      "attempts": [
+        {
+          "round": 3,
+          "edge": "1-2",
+          "pair": [
+            1,
+            2
+          ],
+          "cost": 3,
+          "cost_rational": "3/1",
+          "states_after_moves": [
+            0,
+            1
+          ],
+          "ordered_state_pair": [
+            0,
+            1
+          ],
+          "probability": 0.5,
+          "probability_rational": "1/2",
+          "quantile": 0.75,
+          "quantile_rational": "3/4",
+          "accepted": false,
+          "states_after_exchange": [
+            0,
+            1
+          ],
+          "replica_ids_after": [
+            "gamma",
+            "beta"
+          ],
+          "issues": []
+        }
+      ],
+      "confirmed": true,
+      "issues": []
+    }
+  ],
+  "issues": []
+}

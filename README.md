@@ -34,4 +34,15 @@ print(run.reason, run.temperature, run.log_evidence)
 | `python3 -m annealcensus.demo balance` | 双向流量、分块后验和温度矩满足数值关系 |
 | `python3 -m annealcensus.demo checkpoint` | 拆分与恢复后粒子、随机游标、阶段与结果逐项等于同种子连续执行 |
 
+## 多温度副本交换
+
+`annealcensus/replica_exchange.py` 提供相邻温度交换的最低费用排程、确定性集中回放和乱序/重送回报核对。输入契约、边界概率规则与梯度定义见 [REPLICA_EXCHANGE.md](REPLICA_EXCHANGE.md)，可运行示例见 `examples/replica_exchange_example.json` 与 `examples/replica_exchange_reports_example.json`：
+
+```sh
+python3 -m unittest -v tests.test_replica_exchange
+python3 -m annealcensus.replica_exchange plan -i examples/replica_exchange_example.json
+python3 -m annealcensus.replica_exchange run -i examples/replica_exchange_example.json -o /tmp/rexchange.json
+python3 -m annealcensus.replica_exchange reconcile -i examples/replica_exchange_example.json -r examples/replica_exchange_reports_example.json
+```
+
 See [PROJECT_SPEC.md](PROJECT_SPEC.md) for input contracts and limits.

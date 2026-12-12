@@ -1,0 +1,65 @@
+{
+  "schema": "annealcensus.replica_exchange/v1",
+  "description": "Small reproducible three-temperature example. States are one-bit masks; column 0 is the only binary variable.",
+  "temperatures": [0.0, 0.5, 1.0],
+  "target_temperature": 1.0,
+  "observations": [[1], [0], [1], [1], [0], [1]],
+  "pairs": [
+    {
+      "pair": [0, 1],
+      "cost": 2,
+      "minimum_attempts": 2
+    },
+    {
+      "pair": [1, 2],
+      "cost": 3,
+      "minimum_attempts": 2
+    }
+  ],
+  "rounds": [
+    {
+      "allowed_pairs": [[0, 1], [1, 2]],
+      "budget": 10
+    },
+    {
+      "allowed_pairs": [[0, 1], [1, 2]],
+      "budget": 10
+    },
+    {
+      "allowed_pairs": [[0, 1], [1, 2]],
+      "budget": 10
+    },
+    {
+      "allowed_pairs": [[0, 1], [1, 2]],
+      "budget": 10
+    }
+  ],
+  "initial_states": [0, 1, 0],
+  "initial_replica_ids": ["alpha", "beta", "gamma"],
+  "move_rules": "identity",
+  "random_sequences": [[], [], []],
+  "acceptance_probabilities": {
+    "0-1": {
+      "0|0": "1/2",
+      "0|1": "2/3",
+      "1|0": "3/4",
+      "1|1": "1"
+    },
+    "1-2": {
+      "0|0": "1/3",
+      "0|1": "1/2",
+      "1|0": "2/3",
+      "1|1": "1"
+    }
+  },
+  "exchange_quantiles": {
+    "0:0-1": "1/10",
+    "0:1-2": "9/10",
+    "1:0-1": "1/2",
+    "1:1-2": "1/2",
+    "2:0-1": "3/4",
+    "2:1-2": "1/4",
+    "3:0-1": "1/4",
+    "3:1-2": "3/4"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "status": "feasible",
+  "rounds": [
+    {
+      "round": 0,
+      "selected_edges": [
+        "0-1"
+      ],
+      "attempts": [
+        {
+          "edge": "0-1",
+          "cost": 2,
+          "cost_rational": "2/1"
+        }
+      ],
+      "round_cost": 2,
+      "round_cost_rational": "2/1"
+    },
+    {
+      "round": 1,
+      "selected_edges": [
+        "0-1"
+      ],
+      "attempts": [
+        {
+          "edge": "0-1",
+          "cost": 2,
+          "cost_rational": "2/1"
+        }
+      ],
+      "round_cost": 2,
+      "round_cost_rational": "2/1"
+    },
+    {
+      "round": 2,
+      "selected_edges": [
+        "1-2"
+      ],
+      "attempts": [
+        {
+          "edge": "1-2",
+          "cost": 3,
+          "cost_rational": "3/1"
+        }
+      ],
+      "round_cost": 3,
+      "round_cost_rational": "3/1"
+    },
+    {
+      "round": 3,
+      "selected_edges": [
+        "1-2"
+      ],
+      "attempts": [
+        {
+          "edge": "1-2",
+          "cost": 3,
+          "cost_rational": "3/1"
+        }
+      ],
+      "round_cost": 3,
+      "round_cost_rational": "3/1"
+    }
+  ],
+  "total_cost": 10,
+  "total_cost_rational": "10/1",
+  "attempt_counts": {
+    "0-1": 2,
+    "1-2": 2
+  }
+}
