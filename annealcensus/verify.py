@@ -1,9 +1,10 @@
-"""Validate published stage transitions, weight normalization and lineage bookkeeping."""
+"""Validate published stage transitions, weight normalization and domain legality."""
 from math import isclose
+
 from .logs import logsumexp
 
 
-def verify(result, config):
+def verify(result, config, target=None):
     lower, parent_count, total = 0, config.particles, 0
     if len(result.stages) > config.budget.stages:
         return False
@@ -16,7 +17,13 @@ def verify(result, config):
             return False
         lower, parent_count = record.upper, record.distinct_ancestors
         total += record.proposed
-    return (total <= config.budget.proposals and lower == result.temperature and
+    if not (total <= config.budget.proposals and lower == result.temperature and
             (lower == 1) == result.complete and len(result.population.states) == config.particles and
             len(set(result.population.ancestors)) == parent_count and
-            isclose(logsumexp(result.population.log_weights), 0.0, abs_tol=1e-9))
+            isclose(logsumexp(result.population.log_weights), 0.0, abs_tol=1e-9)):
+        return False
+    if target is not None:
+        domain = getattr(target, 'domain', None)
+        if domain is not None and any(not domain.contains(state) for state in result.population.states):
+            return False
+    return True

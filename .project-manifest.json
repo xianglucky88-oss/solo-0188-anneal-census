@@ -295,19 +295,49 @@
         "reweight",
         "linear"
       ]
+    },
+    {
+      "id": "domain",
+      "path": "annealcensus/domain.py",
+      "responsibility": "Enumerate caller-defined legal domains, prior shares and quantile sampling.",
+      "entries": [
+        "Domain",
+        "DomainSampler",
+        "EmptyDomainError",
+        "resolve",
+        "check_nonempty"
+      ]
+    },
+    {
+      "id": "station",
+      "path": "annealcensus/station.py",
+      "responsibility": "Station-owned fixed-temperature tasks merged by stable particle identity.",
+      "entries": [
+        "Task",
+        "Batch",
+        "Station",
+        "initial_tasks",
+        "move_tasks",
+        "central_batch",
+        "stations",
+        "route",
+        "settled",
+        "merge",
+        "merge_batches"
+      ]
     }
   ],
   "workflows": [
     {
       "id": "anneal",
-      "name": "按条件 ESS 选择温度",
+      "name": "\u6309\u6761\u4ef6 ESS \u9009\u62e9\u6e29\u5ea6",
       "entry": "anneal",
-      "success": "与小模型精确证据和边际对照",
-      "failure": "有限样本可能漏掉具有后验质量的状态",
+      "success": "\u4e0e\u5c0f\u6a21\u578b\u7cbe\u786e\u8bc1\u636e\u548c\u8fb9\u9645\u5bf9\u7167",
+      "failure": "\u6709\u9650\u6837\u672c\u53ef\u80fd\u6f0f\u6389\u5177\u6709\u540e\u9a8c\u8d28\u91cf\u7684\u72b6\u6001",
       "verification": "python3 -m annealcensus.demo anneal",
       "steps": [
-        "按条件 ESS 选择温度",
-        "分阶段重权并估计证据"
+        "\u6309\u6761\u4ef6 ESS \u9009\u62e9\u6e29\u5ea6",
+        "\u5206\u9636\u6bb5\u91cd\u6743\u5e76\u4f30\u8ba1\u8bc1\u636e"
       ],
       "module_ids": [
         "target",
@@ -316,110 +346,116 @@
         "schedule",
         "exact",
         "benchmark",
-        "ledger"
+        "ledger",
+        "domain"
       ]
     },
     {
       "id": "constant",
-      "name": "用常数能量从零温直达目标",
+      "name": "\u7528\u5e38\u6570\u80fd\u91cf\u4ece\u96f6\u6e29\u76f4\u8fbe\u76ee\u6807",
       "entry": "anneal",
-      "success": "一个阶段的对数证据等于常数能量",
-      "failure": "高公共能量偏移下仍需精确归一",
+      "success": "\u4e00\u4e2a\u9636\u6bb5\u7684\u5bf9\u6570\u8bc1\u636e\u7b49\u4e8e\u5e38\u6570\u80fd\u91cf",
+      "failure": "\u9ad8\u516c\u5171\u80fd\u91cf\u504f\u79fb\u4e0b\u4ecd\u9700\u7cbe\u786e\u5f52\u4e00",
       "verification": "python3 -m annealcensus.demo constant",
       "steps": [
-        "用常数能量从零温直达目标",
-        "核对证据增量"
+        "\u7528\u5e38\u6570\u80fd\u91cf\u4ece\u96f6\u6e29\u76f4\u8fbe\u76ee\u6807",
+        "\u6838\u5bf9\u8bc1\u636e\u589e\u91cf"
       ],
       "module_ids": [
         "potentials",
         "weights",
         "logs",
-        "ess"
+        "ess",
+        "domain"
       ]
     },
     {
       "id": "budgets",
-      "name": "分别限制提议和阶段数",
+      "name": "\u5206\u522b\u9650\u5236\u63d0\u8bae\u548c\u9636\u6bb5\u6570",
       "entry": "anneal",
-      "success": "零提议时无阶段，阶段限制时返回合法部分结果",
-      "failure": "部分证据对应实际终止温度",
+      "success": "\u96f6\u63d0\u8bae\u65f6\u65e0\u9636\u6bb5\uff0c\u9636\u6bb5\u9650\u5236\u65f6\u8fd4\u56de\u5408\u6cd5\u90e8\u5206\u7ed3\u679c",
+      "failure": "\u90e8\u5206\u8bc1\u636e\u5bf9\u5e94\u5b9e\u9645\u7ec8\u6b62\u6e29\u5ea6",
       "verification": "python3 -m annealcensus.demo budgets",
       "steps": [
-        "分别限制提议和阶段数",
-        "检查结束原因和已发布账本"
+        "\u5206\u522b\u9650\u5236\u63d0\u8bae\u548c\u9636\u6bb5\u6570",
+        "\u68c0\u67e5\u7ed3\u675f\u539f\u56e0\u548c\u5df2\u53d1\u5e03\u8d26\u672c"
       ],
       "module_ids": [
         "budget",
         "config",
         "ledger",
-        "verify"
+        "verify",
+        "domain"
       ]
     },
     {
       "id": "lineages",
-      "name": "使用分层重采样",
+      "name": "\u4f7f\u7528\u5206\u5c42\u91cd\u91c7\u6837",
       "entry": "resample",
-      "success": "谱系收缩可核验并保留规范化粒子质量",
-      "failure": "同状态粒子可以有不同祖先",
+      "success": "\u8c31\u7cfb\u6536\u7f29\u53ef\u6838\u9a8c\u5e76\u4fdd\u7559\u89c4\u8303\u5316\u7c92\u5b50\u8d28\u91cf",
+      "failure": "\u540c\u72b6\u6001\u7c92\u5b50\u53ef\u4ee5\u6709\u4e0d\u540c\u7956\u5148",
       "verification": "python3 -m annealcensus.demo lineages",
       "steps": [
-        "使用分层重采样",
-        "追踪不同初始祖先与后验模式"
+        "\u4f7f\u7528\u5206\u5c42\u91cd\u91c7\u6837",
+        "\u8ffd\u8e2a\u4e0d\u540c\u521d\u59cb\u7956\u5148\u4e0e\u540e\u9a8c\u6a21\u5f0f"
       ],
       "module_ids": [
         "resample",
         "genealogy",
         "population",
         "mode_mass",
-        "support_audit"
+        "support_audit",
+        "domain"
       ]
     },
     {
       "id": "replicas",
-      "name": "从稳定派生种子独立重复",
+      "name": "\u4ece\u7a33\u5b9a\u6d3e\u751f\u79cd\u5b50\u72ec\u7acb\u91cd\u590d",
       "entry": "repeat",
-      "success": "合并估计接近小模型的枚举值并报告离散度",
-      "failure": "有部分运行时不返回成组终点证据",
+      "success": "\u5408\u5e76\u4f30\u8ba1\u63a5\u8fd1\u5c0f\u6a21\u578b\u7684\u679a\u4e3e\u503c\u5e76\u62a5\u544a\u79bb\u6563\u5ea6",
+      "failure": "\u6709\u90e8\u5206\u8fd0\u884c\u65f6\u4e0d\u8fd4\u56de\u6210\u7ec4\u7ec8\u70b9\u8bc1\u636e",
       "verification": "python3 -m annealcensus.demo replicas",
       "steps": [
-        "从稳定派生种子独立重复",
-        "在证据线性尺度合并"
+        "\u4ece\u7a33\u5b9a\u6d3e\u751f\u79cd\u5b50\u72ec\u7acb\u91cd\u590d",
+        "\u5728\u8bc1\u636e\u7ebf\u6027\u5c3a\u5ea6\u5408\u5e76"
       ],
       "module_ids": [
         "replicas",
         "evidence",
         "randomness",
-        "benchmark"
+        "benchmark",
+        "domain"
       ]
     },
     {
       "id": "balance",
-      "name": "逐边核对可逆流",
+      "name": "\u9010\u8fb9\u6838\u5bf9\u53ef\u9006\u6d41",
       "entry": "verify_flow",
-      "success": "双向流量、分块后验和温度矩满足数值关系",
-      "failure": "状态与提议规则须在有限支持内",
+      "success": "\u53cc\u5411\u6d41\u91cf\u3001\u5206\u5757\u540e\u9a8c\u548c\u6e29\u5ea6\u77e9\u6ee1\u8db3\u6570\u503c\u5173\u7cfb",
+      "failure": "\u72b6\u6001\u4e0e\u63d0\u8bae\u89c4\u5219\u987b\u5728\u6709\u9650\u652f\u6301\u5185",
       "verification": "python3 -m annealcensus.demo balance",
       "steps": [
-        "逐边核对可逆流",
-        "按布尔变量拆分精确配分常数"
+        "\u9010\u8fb9\u6838\u5bf9\u53ef\u9006\u6d41",
+        "\u6309\u5e03\u5c14\u53d8\u91cf\u62c6\u5206\u7cbe\u786e\u914d\u5206\u5e38\u6570"
       ],
       "module_ids": [
         "detailed_balance",
         "partition",
         "sensitivity",
         "kernel",
-        "exact"
+        "exact",
+        "domain"
       ]
     },
     {
       "id": "checkpoint",
-      "name": "断点恢复后精确续算退火粒子",
+      "name": "\u65ad\u70b9\u6062\u590d\u540e\u7cbe\u786e\u7eed\u7b97\u9000\u706b\u7c92\u5b50",
       "entry": "AnnealSession.advance",
-      "success": "拆分与恢复后粒子、随机游标、阶段与结果逐项等于同种子连续执行",
-      "failure": "损坏或目标配置不符的检查点须拒绝，写入失败保留原文件",
+      "success": "\u62c6\u5206\u4e0e\u6062\u590d\u540e\u7c92\u5b50\u3001\u968f\u673a\u6e38\u6807\u3001\u9636\u6bb5\u4e0e\u7ed3\u679c\u9010\u9879\u7b49\u4e8e\u540c\u79cd\u5b50\u8fde\u7eed\u6267\u884c",
+      "failure": "\u635f\u574f\u6216\u76ee\u6807\u914d\u7f6e\u4e0d\u7b26\u7684\u68c0\u67e5\u70b9\u987b\u62d2\u7edd\uff0c\u5199\u5165\u5931\u8d25\u4fdd\u7559\u539f\u6587\u4ef6",
       "steps": [
-        "推进到完整阶段边界并封存粒子、谱系、预算和 PRNG 状态",
-        "校验格式和输入指纹，恢复后从同一温度与随机位置推进"
+        "\u63a8\u8fdb\u5230\u5b8c\u6574\u9636\u6bb5\u8fb9\u754c\u5e76\u5c01\u5b58\u7c92\u5b50\u3001\u8c31\u7cfb\u3001\u9884\u7b97\u548c PRNG \u72b6\u6001",
+        "\u6821\u9a8c\u683c\u5f0f\u548c\u8f93\u5165\u6307\u7eb9\uff0c\u6062\u590d\u540e\u4ece\u540c\u4e00\u6e29\u5ea6\u4e0e\u968f\u673a\u4f4d\u7f6e\u63a8\u8fdb"
       ],
       "verification": "python3 -m annealcensus.demo checkpoint",
       "module_ids": [
@@ -429,7 +465,70 @@
         "stage",
         "population",
         "ledger",
-        "randomness"
+        "randomness",
+        "domain"
+      ]
+    },
+    {
+      "id": "domain",
+      "name": "\u5408\u6cd5\u57df\u5185\u9000\u706b",
+      "entry": "anneal",
+      "success": "\u7b49\u5f0f\u7ea6\u675f\u5408\u6cd5\u57df\u5185\u8bc1\u636e\u3001\u8fb9\u9645\u4e0e\u9010\u6e29\u5ea6\u6279\u91cf",
+      "failure": "\u7a7a\u5408\u6cd5\u57df\u987b\u5355\u72ec\u533a\u5206\uff1b\u6781\u5c0f\u5148\u9a8c\u8d28\u91cf\u5408\u6cd5\u57df\u987b\u53ef\u4ece\u96f6\u521d\u59cb\u5316",
+      "verification": "python3 -m annealcensus.demo domain",
+      "steps": [
+        "\u5408\u6cd5\u72b6\u6001\u5224\u5b9a",
+        "\u6309\u5148\u9a8c\u4efd\u989d\u521d\u59cb\u5316\u5e76\u9010\u6e29\u5ea6\u4ea4\u4ed8"
+      ],
+      "module_ids": [
+        "target",
+        "domain",
+        "initial",
+        "kernel",
+        "proposal",
+        "stage",
+        "session",
+        "ledger",
+        "exact",
+        "verify"
+      ]
+    },
+    {
+      "id": "stations",
+      "name": "\u5206\u7ad9\u56fa\u5b9a\u6e29\u5ea6\u5904\u7406",
+      "entry": "settled",
+      "success": "\u5206\u7ad9\u5408\u5e76\u7ed3\u679c\u4e0e\u96c6\u4e2d\u5904\u7406\u9010\u9879\u4e00\u81f4",
+      "failure": "\u4efb\u52a1\u72b6\u6001\u987b\u5c5e\u4e8e\u5206\u7ad9\u5408\u6cd5\u533a\u57df",
+      "verification": "python3 -m annealcensus.demo stations",
+      "steps": [
+        "\u6309\u7a33\u5b9a\u8eab\u4efd\u5212\u5206\u521d\u6001\u4e0e\u79fb\u52a8\u4efb\u52a1",
+        "\u6309\u8eab\u4efd\u5408\u5e76\u5206\u7ad9\u6279\u91cf"
+      ],
+      "module_ids": [
+        "station",
+        "domain",
+        "kernel",
+        "proposal",
+        "population"
+      ]
+    },
+    {
+      "id": "tiny",
+      "name": "\u6781\u5c0f\u5148\u9a8c\u8d28\u91cf\u5408\u6cd5\u57df",
+      "entry": "anneal",
+      "success": "\u6781\u5c0f\u8d28\u91cf\u5408\u6cd5\u57df\u521d\u59cb\u5316\u4e0e\u8bc1\u636e\u6b63\u786e",
+      "failure": "\u7a7a\u5408\u6cd5\u57df\u987b\u5355\u72ec\u533a\u5206\u5e76\u62d2\u7edd\u63a8\u8fdb",
+      "verification": "python3 -m annealcensus.demo tiny",
+      "steps": [
+        "\u533a\u5206\u7a7a\u57df\u4e0e\u6781\u5c0f\u5148\u9a8c\u8d28\u91cf",
+        "\u5355\u5217\u521d\u59cb\u5408\u6cd5\u57df\u5148\u9a8c\u8d28\u91cf\u9879"
+      ],
+      "module_ids": [
+        "domain",
+        "target",
+        "initial",
+        "ledger",
+        "exact"
       ]
     }
   ],
@@ -439,7 +538,7 @@
       "Annealing stage",
       "Accounting",
       "Accuracy and cost",
-      "断点恢复后精确续算退火粒子"
+      "\u65ad\u70b9\u6062\u590d\u540e\u7cbe\u786e\u7eed\u7b97\u9000\u706b\u7c92\u5b50"
     ]
   }
 }

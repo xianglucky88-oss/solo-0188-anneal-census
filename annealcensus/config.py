@@ -22,3 +22,17 @@ class Config:
             raise ValueError('invalid mutation or resampling controls')
         if self.resampling not in ('systematic', 'stratified'):
             raise ValueError('invalid resampling method')
+
+    def check_domain(self, target):
+        """Reject a domain the restricted kernel could not explore fully.
+
+        With no global jumps and a legal domain made of several local
+        components, fixed-temperature moves could never reach every legal
+        state with positive target mass.  The default proposal mixes in a
+        uniform legal jump, so this only triggers on explicit opt-out.
+        """
+        domain = getattr(target, 'domain', None)
+        if domain is None or domain.complete:
+            return
+        if not self.proposal.irreducible(domain):
+            raise ValueError('the proposal cannot reach every legal state of the domain')

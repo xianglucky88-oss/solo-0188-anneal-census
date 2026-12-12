@@ -35,6 +35,18 @@
     {
       "workflow_id": "checkpoint",
       "command": "python3 -m annealcensus.demo checkpoint"
+    },
+    {
+      "workflow_id": "domain",
+      "command": "python3 -m annealcensus.demo domain"
+    },
+    {
+      "workflow_id": "stations",
+      "command": "python3 -m annealcensus.demo stations"
+    },
+    {
+      "workflow_id": "tiny",
+      "command": "python3 -m annealcensus.demo tiny"
     }
   ]
 }

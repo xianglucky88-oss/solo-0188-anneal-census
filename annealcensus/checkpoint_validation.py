@@ -28,9 +28,12 @@ def restore_random(encoded):
 def validate_result(session):
     target, config, result = session._target, session._config, session.result
     population, stages = result.population, result.stages
+    domain = getattr(target, 'domain', None)
     if len(population.states) != config.particles or any(
             type(state) is not int or not 0 <= state < 1 << target.width for state in population.states):
         raise ValueError('checkpoint contains invalid particle states')
+    if domain is not None and any(not domain.contains(state) for state in population.states):
+        raise ValueError('checkpoint contains illegal particle states')
     if any(type(parent) is not int or not 0 <= parent < config.particles for parent in population.ancestors):
         raise ValueError('checkpoint contains invalid ancestor IDs')
     for weight in population.log_weights:
@@ -49,7 +52,7 @@ def validate_result(session):
     if not stages and (population.ancestors != tuple(range(config.particles)) or
                        population.log_weights != uniform(config.particles)):
         raise ValueError('checkpoint initial population has invalid weights or ancestry')
-    if not verify(result, config):
+    if not verify(result, config, target):
         raise ValueError('checkpoint stage history is inconsistent')
     stop = session._stop()
     if result.reason == 'temperature_resolution' and stop == 'paused':

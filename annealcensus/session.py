@@ -1,17 +1,32 @@
 """Deterministic, stage-atomic execution with explicit cooperative suspension."""
 from .config import Config
+from .domain import check_nonempty
 from .initial import initialize
-from .ledger import Result
+from .ledger import Delivery, DomainReceipt, Result
 from .randomness import stream
 from .stage import advance
 
 
+def _receipt(target):
+    if hasattr(target, 'status') and hasattr(target, 'log_domain_mass'):
+        domain = getattr(target, 'domain', None)
+        status = target.status()
+        states = 0 if domain is None else len(domain)
+        return DomainReceipt(status, states, target.log_domain_mass())
+    return DomainReceipt('unrestricted', 0, 0.0)
+
+
 class AnnealSession:
     def __init__(self, target, config=Config(), *, seed=0):
+        if hasattr(config, 'check_domain'):
+            config.check_domain(target)
+        domain = getattr(target, 'domain', None)
+        check_nonempty(domain)
         random = stream(seed, 'anneal')
-        self._restore(target, config, initialize(target, config.particles, random), (), 'paused', random)
+        population = initialize(target, config.particles, random)
+        self._restore(target, config, population, (), 'paused', random)
 
-    def _restore(self, target, config, population, records, reason, random):
+    def _restore(self, target, config, population, records, reason, random, deliveries=None):
         self._target = target
         self._config = config
         self._population = population
@@ -20,10 +35,26 @@ class AnnealSession:
         self._proposed = sum(record.proposed for record in records)
         self._reason = reason
         self._random = random
+        self._domain = _receipt(target)
+        self._deliveries = self._rebuild_deliveries(deliveries)
+
+    def _rebuild_deliveries(self, deliveries=None):
+        """Keep restored batches, or reconstruct them from committed stages."""
+        if deliveries:
+            return list(deliveries)
+        rebuilt = []
+        running = 0.0
+        for record in self._records:
+            running += record.log_increment
+            rebuilt.append(Delivery(record.upper, self._population, record.log_increment,
+                                    running + self._domain.log_mass, self._domain.log_mass,
+                                    self._domain.status, record.resampled))
+        return rebuilt
 
     @property
     def result(self):
-        return Result(self._temperature, self._population, tuple(self._records), self._reason)
+        return Result(self._temperature, self._population, tuple(self._records), self._reason,
+                      self._domain, tuple(self._deliveries))
 
     def _stop(self):
         if self._temperature == 1:
@@ -60,4 +91,11 @@ class AnnealSession:
             self._temperature = record.upper
             self._proposed += record.proposed
             completed += 1
+            self._deliveries.append(self._delivery(record))
         return self.result
+
+    def _delivery(self, record):
+        running = self._deliveries[-1].log_evidence_conditional + record.log_increment if self._deliveries else record.log_increment
+        return Delivery(record.upper, self._population, record.log_increment,
+                        running + self._domain.log_mass, self._domain.log_mass,
+                        self._domain.status, record.resampled)
