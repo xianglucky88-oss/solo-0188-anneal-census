@@ -70,6 +70,20 @@ def run(name):
         resumed = decode_checkpoint(model, controls, encode_checkpoint(session))
         assert resumed.advance() == anneal(model, controls, seed=13)
         print(resumed.result.reason, len(resumed.result.stages))
+    elif name == 'handoff':
+        controls = Config(particles=30, sweeps=3, schedule=Schedule(.98))
+        reference = anneal(model, controls, seed=23)
+        session = AnnealSession(model, controls, seed=23)
+        # Every relay is a separate process handoff at an arbitrary proposal cut.
+        for allowance in (7, 0, 13, 1, 90, 5, 2, 10 ** 9):
+            session.advance(max_proposals=allowance)
+            session = decode_checkpoint(model, controls, encode_checkpoint(session))
+        assert session.result == reference
+        for entry in session.usage():
+            assert entry.proposed <= entry.allowance
+            assert 0 <= entry.accepted <= entry.proposed
+        assert sum(relay.proposed for relay in session.relays) == session.proposals_used
+        print(session.result.reason, len(session.usage()), accounting(session.result, session))
     else:
         raise ValueError(name)
 
