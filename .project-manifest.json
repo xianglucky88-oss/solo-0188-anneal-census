@@ -295,6 +295,110 @@
         "reweight",
         "linear"
       ]
+    },
+    {
+      "id": "observations",
+      "path": "annealcensus/observations.py",
+      "responsibility": "Binary-state observation tables, composite targets and exact audits",
+      "entries": [
+        "ObservationItem",
+        "ObservationBatch",
+        "BatchPlan",
+        "CompositeTemperedTarget",
+        "PosteriorSnapshot",
+        "ExactTemperatureReference"
+      ]
+    },
+    {
+      "id": "declaration",
+      "path": "annealcensus/declaration.py",
+      "responsibility": "Immutable run declaration, batch order and fingerprints",
+      "entries": [
+        "RunDeclaration",
+        "declaration_for_batches",
+        "ordered_batches"
+      ]
+    },
+    {
+      "id": "trajectory",
+      "path": "annealcensus/trajectory.py",
+      "responsibility": "Published batch deliveries, per-temperature records and progress",
+      "entries": [
+        "BatchStageRecord",
+        "SegmentDelivery",
+        "BatchDelivery",
+        "BatchProgress",
+        "ConflictReport",
+        "BatchRunRecord"
+      ]
+    },
+    {
+      "id": "batch_codec",
+      "path": "annealcensus/batch_codec.py",
+      "responsibility": "Canonical checksummed JSON and atomic publication",
+      "entries": [
+        "canonical_json",
+        "digest",
+        "write_json_envelope",
+        "read_json_envelope"
+      ]
+    },
+    {
+      "id": "trajectory_codec",
+      "path": "annealcensus/trajectory_codec.py",
+      "responsibility": "Typed decoding of persisted batch trajectories",
+      "entries": [
+        "delivery_from_dict",
+        "progress_from_dict",
+        "conflict_from_dict"
+      ]
+    },
+    {
+      "id": "batch_engine",
+      "path": "annealcensus/batch_engine.py",
+      "responsibility": "Shared deterministic engine for ordered base and batch segments",
+      "entries": [
+        "BatchEngine",
+        "run_batches"
+      ]
+    },
+    {
+      "id": "batch_store",
+      "path": "annealcensus/batch_store.py",
+      "responsibility": "Memory and durable JSON stores for batch state",
+      "entries": [
+        "MemoryBatchStore",
+        "FileBatchStore"
+      ]
+    },
+    {
+      "id": "batch_service",
+      "path": "annealcensus/batch_service.py",
+      "responsibility": "Station ingestion, idempotent resend, conflicts and recovery",
+      "entries": [
+        "BatchService",
+        "SubmissionReceipt",
+        "BatchConflictError"
+      ]
+    },
+    {
+      "id": "batch_audit",
+      "path": "annealcensus/batch_audit.py",
+      "responsibility": "Toleranced trajectory and acceptance comparison",
+      "entries": [
+        "AcceptanceTolerances",
+        "AcceptanceReport",
+        "compare_run_records",
+        "exact_audit_summary"
+      ]
+    },
+    {
+      "id": "batch_demo",
+      "path": "annealcensus/batch_demo.py",
+      "responsibility": "End-to-end multi-batch workflow demonstration",
+      "entries": [
+        "run_demo"
+      ]
     }
   ],
   "workflows": [
@@ -430,6 +534,32 @@
         "population",
         "ledger",
         "randomness"
+      ]
+    },
+    {
+      "id": "batches",
+      "name": "多批观测分站续算与恢复",
+      "entry": "run_batches / BatchService",
+      "success": "集中、分站乱序、整批重发和跨进程恢复的逐批轨迹一致，并通过有限状态审计",
+      "failure": "预算截断时只发布完整批，未完成批仅保留可查询进度；冲突批暂停",
+      "verification": "python3 -m annealcensus.demo batches",
+      "steps": [
+        "固定批身份与输入清单",
+        "按声明顺序复用带权粒子和共享预算",
+        "复合温度目标续算",
+        "发布证据、后验、谱系和随机边界",
+        "幂等读回与冲突处理",
+        "有限状态精确参照和误差核对"
+      ],
+      "module_ids": [
+        "declaration",
+        "observations",
+        "batch_engine",
+        "trajectory",
+        "batch_store",
+        "batch_service",
+        "batch_audit",
+        "batch_demo"
       ]
     }
   ],

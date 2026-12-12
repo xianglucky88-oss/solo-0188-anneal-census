@@ -70,6 +70,9 @@ def run(name):
         resumed = decode_checkpoint(model, controls, encode_checkpoint(session))
         assert resumed.advance() == anneal(model, controls, seed=13)
         print(resumed.result.reason, len(resumed.result.stages))
+    elif name in ('batches', 'batch', 'multi-batch'):
+        from .batch_demo import run_demo
+        run_demo()
     else:
         raise ValueError(name)
 
