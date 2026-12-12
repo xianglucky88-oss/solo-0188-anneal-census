@@ -34,16 +34,23 @@ class AnnealSession:
             return 'proposal_limit'
         return 'paused'
 
-    def advance(self, max_stages=None):
+    def advance(self, max_stages=None, ceiling=None):
         if max_stages is not None and (type(max_stages) is not int or max_stages < 0):
             raise ValueError('stage allowance must be a nonnegative integer or None')
+        if ceiling is not None and (type(ceiling) not in (int, float) or not 0 < ceiling <= 1):
+            raise ValueError('stage ceiling must be a temperature in (0, 1] or None')
         completed = 0
         while self._reason == 'paused':
             self._reason = self._stop()
             if self._reason != 'paused' or completed == max_stages:
                 break
+            if ceiling is not None and self._temperature >= ceiling:
+                break
             scores = tuple(self._target.potential.score(state) for state in self._population.states)
             following = self._config.schedule.next(self._temperature, self._population.log_weights, scores)
+            if ceiling is not None:
+                # Clamp the stage so a control temperature becomes a completed stage boundary.
+                following = min(following, ceiling)
             if following <= self._temperature:
                 self._reason = 'temperature_resolution'
                 break

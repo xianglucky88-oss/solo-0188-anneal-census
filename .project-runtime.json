@@ -35,6 +35,10 @@
     {
       "workflow_id": "checkpoint",
       "command": "python3 -m annealcensus.demo checkpoint"
+    },
+    {
+      "workflow_id": "paired",
+      "command": "python3 -m annealcensus.demo paired"
     }
   ]
 }

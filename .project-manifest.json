@@ -58,11 +58,32 @@
       ]
     },
     {
+      "id": "comparison",
+      "path": "annealcensus/comparison.py",
+      "responsibility": "Record scenario reports idempotently and publish paired per-temperature statistics.",
+      "entries": [
+        "Entry",
+        "Evaluation",
+        "Ledger",
+        "verify_evaluation"
+      ]
+    },
+    {
       "id": "config",
       "path": "annealcensus/config.py",
       "responsibility": "Particle and mutation controls for one reproducible annealing run.",
       "entries": [
         "Config"
+      ]
+    },
+    {
+      "id": "coupling",
+      "path": "annealcensus/coupling.py",
+      "responsibility": "Pair two normalized rational marginals into the minimum-variance comonotone coupling.",
+      "entries": [
+        "pair",
+        "statistics",
+        "verify_coupling"
       ]
     },
     {
@@ -104,6 +125,15 @@
       "responsibility": "Describe lineage collapse independently from present particle diversity.",
       "entries": [
         "lineage"
+      ]
+    },
+    {
+      "id": "handoff",
+      "path": "annealcensus/handoff.py",
+      "responsibility": "Serialize batch-bound scenario reports for a separate executor process.",
+      "entries": [
+        "encode_reports",
+        "decode_reports"
       ]
     },
     {
@@ -154,6 +184,20 @@
       "responsibility": "Estimate hard-region mass while retaining the posterior conditioning domain.",
       "entries": [
         "mass"
+      ]
+    },
+    {
+      "id": "paired",
+      "path": "annealcensus/paired.py",
+      "responsibility": "Declare weighted before/after scenario batches and land runs on control temperatures.",
+      "entries": [
+        "Scenario",
+        "Side",
+        "Batch",
+        "Snapshot",
+        "Report",
+        "execute",
+        "execute_batch"
       ]
     },
     {
@@ -431,6 +475,28 @@
         "ledger",
         "randomness"
       ]
+    },
+    {
+      "id": "paired",
+      "name": "对照温度下改动前后证据的配对比较",
+      "entry": "execute_batch",
+      "success": "归一有理边际的共单调配对给出可核对的最小方差证据差",
+      "failure": "任一侧在某对照温度无完成场景时该温度待定并保留单侧结果",
+      "verification": "python3 -m annealcensus.demo paired",
+      "steps": [
+        "声明两侧场景、正有理权重与对照温度并钳制阶段边界运行",
+        "幂等登记回报并按温度确认完成清单与归一有理边际",
+        "共单调配对发布最小方差、独立方差与指定状态集合的两侧平均后验"
+      ],
+      "module_ids": [
+        "paired",
+        "coupling",
+        "comparison",
+        "handoff",
+        "session",
+        "checkpoint",
+        "exact"
+      ]
     }
   ],
   "complexity": {
@@ -439,7 +505,8 @@
       "Annealing stage",
       "Accounting",
       "Accuracy and cost",
-      "断点恢复后精确续算退火粒子"
+      "断点恢复后精确续算退火粒子",
+      "对照温度下改动前后证据的配对比较"
     ]
   }
 }
