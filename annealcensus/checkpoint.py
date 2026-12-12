@@ -32,8 +32,22 @@ def _identity(target, config):
     return _digest((asdict(target), asdict(config)))
 
 
+def _stage_from_checkpoint(record):
+    """Build a receipt, tolerating early checkpoints that predate local increments."""
+    if not isinstance(record, dict):
+        raise ValueError('invalid checkpoint stage record')
+    known = {field for field in Stage.__dataclass_fields__}
+    return Stage(**{key: value for key, value in record.items() if key in known})
+
+
 def encode_checkpoint(session):
-    """Encode the last committed stage, including the exact RNG position."""
+    """Encode the last committed stage, including the exact RNG position.
+
+    The state-scale ``local_increment`` travels with each receipt so a resumed
+    run keeps the deviation resolution that a large constant would otherwise
+    hide. Older checkpoints without that field still decode; their history is
+    then reported as precision-undetermined rather than as a zero deviation.
+    """
     result = session.result
     body = {'version': 1, 'identity': _identity(session._target, session._config),
             'reason': result.reason, 'population': asdict(result.population),
@@ -59,7 +73,7 @@ def decode_checkpoint(target, config, encoded):
         population = Population(**body['population'])
         if not isinstance(body['records'], list) or len(body['records']) > config.budget.stages:
             raise ValueError('checkpoint exceeds the stage budget')
-        records = tuple(Stage(**record) for record in body['records'])
+        records = tuple(_stage_from_checkpoint(record) for record in body['records'])
         session = AnnealSession.__new__(AnnealSession)
         session._restore(target, config, population, records, body['reason'], random)
         validate_result(session)

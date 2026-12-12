@@ -41,6 +41,8 @@ def validate_result(session):
         for value in (record.lower, record.upper, record.log_increment, record.conditional_fraction,
                       record.effective_after_weighting):
             finite(value)
+        if record.local_increment is not None:
+            finite(record.local_increment)
         if (not 0 <= record.conditional_fraction <= 1 + 1e-10 or
                 type(record.resampled) is not bool or
                 record.resampled != (record.effective_after_weighting < config.resample_below * config.particles) or
@@ -53,7 +55,7 @@ def validate_result(session):
         raise ValueError('checkpoint stage history is inconsistent')
     stop = session._stop()
     if result.reason == 'temperature_resolution' and stop == 'paused':
-        scores = tuple(target.potential.score(state) for state in population.states)
+        scores = tuple(target.potential.relative(state) for state in population.states)
         next_temperature = config.schedule.next(result.temperature, population.log_weights, scores)
         if next_temperature <= result.temperature:
             return

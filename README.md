@@ -22,6 +22,11 @@ run = anneal(model, Config(particles=500), seed=17)
 print(run.reason, run.temperature, run.log_evidence)
 ```
 
+Selected-state differences are queried without letting a large constant mask
+them: `Target.potential_difference(i, j)`, `exact.posterior_difference(target, i, j, temperature)`
+and `benchmark.evidence_error(target, result)` (signed estimate minus the exact
+reference at the reported temperature).
+
 ## Workflows
 
 | Command | Check |
@@ -32,6 +37,7 @@ print(run.reason, run.temperature, run.log_evidence)
 | `python3 -m annealcensus.demo lineages` | 谱系收缩可核验并保留规范化粒子质量 |
 | `python3 -m annealcensus.demo replicas` | 合并估计接近小模型的枚举值并报告离散度 |
 | `python3 -m annealcensus.demo balance` | 双向流量、分块后验和温度矩满足数值关系 |
+| `python3 -m annealcensus.demo precision` | 大常数偏移下一位模型的势能差、后验差与有符号证据偏差仍可复原 |
 | `python3 -m annealcensus.demo checkpoint` | 拆分与恢复后粒子、随机游标、阶段与结果逐项等于同种子连续执行 |
 
 See [PROJECT_SPEC.md](PROJECT_SPEC.md) for input contracts and limits.

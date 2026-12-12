@@ -4,7 +4,7 @@ from .population import Population
 
 
 def acceptance(target, left, right, temperature):
-    ratio = target.log_density(right, temperature) - target.log_density(left, temperature)
+    ratio = target.local_log_density_difference(right, left, temperature)
     return exp(min(0.0, ratio))
 
 

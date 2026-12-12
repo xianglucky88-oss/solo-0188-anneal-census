@@ -4,10 +4,13 @@ from .initial import initialize
 from .ledger import Result
 from .randomness import stream
 from .stage import advance
+from .benchmark import compare, evidence_error
 
 
 class AnnealSession:
     def __init__(self, target, config=Config(), *, seed=0):
+        self._target = target
+        self._config = config
         random = stream(seed, 'anneal')
         self._restore(target, config, initialize(target, config.particles, random), (), 'paused', random)
 
@@ -22,8 +25,20 @@ class AnnealSession:
         self._random = random
 
     @property
+    def target(self):
+        return self._target
+
+    @property
     def result(self):
         return Result(self._temperature, self._population, tuple(self._records), self._reason)
+
+    def compare(self):
+        """Check the current result against its actual reported temperature."""
+        return compare(self._target, self.result)
+
+    def evidence_error(self, tolerance=None):
+        """Signed evidence deviation at the current reported temperature."""
+        return evidence_error(self._target, self.result, tolerance=tolerance)
 
     def _stop(self):
         if self._temperature == 1:
@@ -42,7 +57,7 @@ class AnnealSession:
             self._reason = self._stop()
             if self._reason != 'paused' or completed == max_stages:
                 break
-            scores = tuple(self._target.potential.score(state) for state in self._population.states)
+            scores = tuple(self._target.potential.relative(state) for state in self._population.states)
             following = self._config.schedule.next(self._temperature, self._population.log_weights, scores)
             if following <= self._temperature:
                 self._reason = 'temperature_resolution'

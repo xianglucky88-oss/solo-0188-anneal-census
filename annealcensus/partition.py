@@ -8,5 +8,7 @@ def split(target, feature, temperature=1):
         raise ValueError('feature outside target')
     sides = [[], []]
     for state in states(target.width):
-        sides[(state >> feature) & 1].append(target.log_density(state, temperature))
-    return tuple(logsumexp(side) for side in sides)
+        sides[(state >> feature) & 1].append(target.local_log_density(state, temperature))
+    local = tuple(logsumexp(side) for side in sides)
+    constant = temperature * target.potential.offset
+    return tuple(value + constant for value in local)

@@ -2,10 +2,10 @@
 from math import exp, isclose
 import sys
 from . import Config, Potential, Prior, Target, anneal, AnnealSession, decode_checkpoint, encode_checkpoint
-from .benchmark import compare
+from .benchmark import compare, evidence_error
 from .budget import Budget
 from .detailed_balance import verify_flow
-from .exact import exact
+from .exact import exact, posterior_difference
 from .genealogy import lineage
 from .mode_mass import mass
 from .partition import split
@@ -36,6 +36,23 @@ def run(name):
         result = anneal(model)
         assert result.complete and len(result.stages) == 1 and isclose(result.log_evidence, 47)
         print(result.stages)
+    elif name == 'precision':
+        # The one-bit probes keep the absolute log evidence, but every small
+        # difference is queried at the state scale so a 1e8 constant cannot
+        # swallow a 1e-9 potential gap.
+        for offset in (0.0, 1e8):
+            probe = Target(Prior((.5,)), Potential((1e-9,), offset=offset))
+            assert abs(probe.potential_difference(1, 0) - 1e-9) <= 1e-12
+            assert abs(posterior_difference(probe, 1, 0) - 5e-10) <= 1e-12
+            single = anneal(probe, Config(particles=1, sweeps=0), seed=0)
+            assert single.population.states == (1,)
+            # Absolute log evidence stays an ordinary number near the constant.
+            assert abs(single.log_evidence - exact(probe)[0]) <= 1e-9
+            deviation = evidence_error(probe, single, tolerance=1e-9)
+            assert deviation['precision'] == 'local'
+            assert abs(deviation['log_evidence_error'] - 5e-10) <= 1e-12
+            assert deviation['within_tolerance'] is True
+        print('precision ok')
     elif name == 'budgets':
         config = Config(budget=Budget(stages=8, proposals=0))
         result = anneal(model, config)
@@ -43,6 +60,8 @@ def run(name):
         config = Config(budget=Budget(stages=1))
         result = anneal(model, config)
         assert result.reason == 'stage_limit' and 0 < result.temperature < 1 and verify(result, config)
+        deviation = evidence_error(model, result, tolerance=.5)
+        assert deviation['temperature'] == result.temperature and deviation['within_tolerance'] is True
         print(result.reason, compare(model, result))
     elif name == 'lineages':
         config = Config(resample_below=.99, resampling='stratified')
@@ -67,7 +86,10 @@ def run(name):
         controls = Config(particles=40, schedule=Schedule(.98))
         session = AnnealSession(model, controls, seed=13)
         assert session.advance(1).reason == 'paused'
+        paused = session.result
         resumed = decode_checkpoint(model, controls, encode_checkpoint(session))
+        assert resumed.result == paused
+        assert resumed.evidence_error() == session.evidence_error()
         assert resumed.advance() == anneal(model, controls, seed=13)
         print(resumed.result.reason, len(resumed.result.stages))
     else:

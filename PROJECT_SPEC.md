@@ -13,10 +13,19 @@ Conditional ESS selects a temperature increment. Reweighting centers scores befo
 ## Accounting
 
 Stage records distinguish evidence, pre-resampling ESS, mutation attempts and distinct initial ancestors. A budget cutoff publishes only completed stages. Partial results refer to the reported temperature.
-
 ## Accuracy and cost
 
 Seeded runs are reproducible under the declared runtime. The adaptive particle outputs are estimates. Exact enumeration scales exponentially with the variable count. Rare modes can be missed and a run can terminate before the target temperature.
+
+### Constant energy and selected-state precision
+
+The constant potential term never enters the state scale of a computation. Log densities, weight updates, exact enumeration, mutation corrections and audits use the state-dependent energy alone, and the temperature-scaled constant is added back once in ordinary numeric form. The published `Result.log_evidence` therefore stays an absolute log evidence, while callers can query differences at the scale of the states:
+
+- `Target.potential_difference(left, right)` returns `score(left) - score(right)` with the constant canceled first, independent of `temperature`.
+- `annealcensus.exact.posterior_difference(target, left, right, temperature)` returns the exact reference posterior mass difference between two selected states.
+- `annealcensus.benchmark.evidence_error(target, result)` returns the signed particle log-evidence estimate minus the exact reference enumerated at the result's actual reported temperature. `benchmark.compare` reports the same deviation, the absolute evidence, and the exact evidence side by side.
+
+Each stage receipt keeps a `local_increment` at the state scale alongside the absolute `log_increment`, and checkpoints persist it. A resumed run therefore reproduces the same signed evidence deviation and posterior reference, recomputed against the newest reported temperature. Early checkpoints without that field still decode as normal results, but the deviation query reports `precision: None` with `reason: rounded_history_cannot_resolve_deviation` instead of claiming a zero deviation.
 
 ## 断点恢复后精确续算退火粒子
 

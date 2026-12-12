@@ -1,5 +1,6 @@
 """Binary energy with distinct pair factors and bounded finite coefficients."""
 from dataclasses import dataclass
+from fractions import Fraction
 from math import isfinite, fsum
 from .bits import active, check_state
 
@@ -30,5 +31,31 @@ class Potential:
 
     def score(self, state):
         check_state(state, len(self.unary))
-        return self.offset + fsum(self.unary[i] for i in active(state)) + fsum(
+        return self.offset + self.relative(state)
+
+    def relative(self, state):
+        """State-dependent energy without the constant, evaluated at state scale."""
+        check_state(state, len(self.unary))
+        return fsum(self.unary[i] for i in active(state)) + fsum(
             coefficient for i, j, coefficient in self.pairs if state & (1 << i) and state & (1 << j))
+
+    def difference(self, left, right):
+        """Exact ``score(left) - score(right)`` with the constant canceling first.
+
+        Each coefficient is differenced in exact rational form per active bit,
+        so a small gap between two states stays exact even next to a large
+        constant or large shared terms.
+        """
+        check_state(left, len(self.unary))
+        check_state(right, len(self.unary))
+
+        def exact_relative(state):
+            total = Fraction(0)
+            for i in active(state):
+                total += Fraction(self.unary[i])
+            for i, j, coefficient in self.pairs:
+                if state & (1 << i) and state & (1 << j):
+                    total += Fraction(coefficient)
+            return total
+
+        return float(exact_relative(left) - exact_relative(right))

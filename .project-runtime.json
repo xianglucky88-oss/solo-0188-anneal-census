@@ -33,6 +33,10 @@
       "command": "python3 -m annealcensus.demo balance"
     },
     {
+      "workflow_id": "precision",
+      "command": "python3 -m annealcensus.demo precision"
+    },
+    {
       "workflow_id": "checkpoint",
       "command": "python3 -m annealcensus.demo checkpoint"
     }

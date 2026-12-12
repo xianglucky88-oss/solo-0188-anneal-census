@@ -15,7 +15,8 @@
       "path": "annealcensus/benchmark.py",
       "responsibility": "Compare a complete or incomplete particle result to its actual target temperature.",
       "entries": [
-        "compare"
+        "compare",
+        "evidence_error"
       ]
     },
     {
@@ -95,7 +96,9 @@
       "path": "annealcensus/exact.py",
       "responsibility": "Enumerate the finite reference target for independent posterior validation.",
       "entries": [
-        "exact"
+        "exact",
+        "posterior_difference",
+        "local_normalizer"
       ]
     },
     {
@@ -390,6 +393,28 @@
         "evidence",
         "randomness",
         "benchmark"
+      ]
+    },
+    {
+      "id": "precision",
+      "name": "大常数下按状态尺度复原细小差别",
+      "entry": "evidence_error",
+      "success": "两种常数项下势能差、后验差与有符号证据偏差均在绝对误差内复原",
+      "failure": "早期检查点的舍入历史不足以支撑偏差精度时须显式报告精度依据不足",
+      "verification": "python3 -m annealcensus.demo precision",
+      "steps": [
+        "势能与对数密度先以状态尺度计算再补回常数",
+        "在报告温度上核对有符号证据偏差与精确后验差"
+      ],
+      "module_ids": [
+        "potentials",
+        "target",
+        "exact",
+        "benchmark",
+        "weights",
+        "stage",
+        "ledger",
+        "checkpoint"
       ]
     },
     {
