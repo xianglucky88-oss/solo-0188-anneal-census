@@ -68,9 +68,13 @@
     {
       "id": "detailed_balance",
       "path": "annealcensus/detailed_balance.py",
-      "responsibility": "Verify symmetric proposal flows on a selected exact state pair.",
+      "responsibility": "Check proposal flows on a state pair and audit exact one-step mass movement against actual move counts.",
       "entries": [
-        "verify_flow"
+        "verify_flow",
+        "flow_audit",
+        "reachable",
+        "count_moves",
+        "audit_moves"
       ]
     },
     {
@@ -191,7 +195,7 @@
     {
       "id": "proposal",
       "path": "annealcensus/proposal.py",
-      "responsibility": "Single-bit and optional two-bit symmetric neighborhood proposals.",
+      "responsibility": "Single-bit, optional two-bit symmetric, or caller-declared state- and temperature-dependent neighborhood proposals.",
       "entries": [
         "Proposal"
       ]

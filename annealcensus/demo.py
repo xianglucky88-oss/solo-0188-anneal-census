@@ -4,7 +4,7 @@ import sys
 from . import Config, Potential, Prior, Target, anneal, AnnealSession, decode_checkpoint, encode_checkpoint
 from .benchmark import compare
 from .budget import Budget
-from .detailed_balance import verify_flow
+from .detailed_balance import audit_moves, verify_flow
 from .exact import exact
 from .genealogy import lineage
 from .mode_mass import mass
@@ -61,7 +61,16 @@ def run(name):
         assert isclose(exp(pieces[1]-actual), posterior['bits'][2])
         assert verify_flow(model, 0, 2, .7)
         assert moments(model, 1)[1] >= 0
-        print(pieces, moments(model, 1))
+        # A declared asymmetric ring: uniform target, 00 sends .9 to 01 while
+        # the other states split .5/.5 between their two neighbours.
+        ring = Target(Prior((.5, .5)), Potential((0., 0.)))
+        directions = Proposal(transitions={0: {1: .9, 2: .1}, 1: {0: .5, 3: .5},
+                                           3: {1: .5, 2: .5}, 2: {0: .5, 3: .5}})
+        assert verify_flow(ring, 0, 1, 1, directions)
+        receipt = audit_moves(ring, 1, directions)
+        assert receipt['stationary_error'] < 1e-12
+        assert all(isclose(value, .25) for value in receipt['destination'].values())
+        print(pieces, moments(model, 1), receipt['destination'])
     elif name == 'checkpoint':
         model = Target(Prior((.2, .6)), Potential((9, -12)))
         controls = Config(particles=40, schedule=Schedule(.98))

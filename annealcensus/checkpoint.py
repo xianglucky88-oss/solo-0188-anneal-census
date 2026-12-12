@@ -29,7 +29,10 @@ def _digest(body):
 
 
 def _identity(target, config):
-    return _digest((asdict(target), asdict(config)))
+    try:
+        return _digest((asdict(target), asdict(config)))
+    except TypeError as error:
+        raise ValueError('target or configuration cannot be captured in a checkpoint') from error
 
 
 def encode_checkpoint(session):

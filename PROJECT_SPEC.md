@@ -8,7 +8,7 @@ One to sixteen Bernoulli variables form a normalized product prior. A bounded fi
 
 ## Annealing stage
 
-Conditional ESS selects a temperature increment. Reweighting centers scores before normalization and adds the common scale back into the evidence increment. The run may resample based on effective sample size, then mutate with symmetric proposals and a Metropolis correction.
+Conditional ESS selects a temperature increment. Reweighting centers scores before normalization and adds the common scale back into the evidence increment. The run may resample based on effective sample size, then mutate with Metropolis proposals and a Metropolis-Hastings correction. Proposals are symmetric by default; a caller may instead declare the complete transition probabilities used for each state and temperature. The acceptance step always applies the declared reverse-to-forward proposal ratio, so positive-probability moves between states of positive target mass remain possible in both directions.
 
 ## Accounting
 
@@ -22,6 +22,10 @@ Seeded runs are reproducible under the declared runtime. The adaptive particle o
 
 `AnnealSession.advance(max_stages)` publishes only whole stages. The same stage engine drives `anneal`. A versioned checkpoint binds target and configuration to the last committed particle arrays, stage receipts and generator state. `encode_checkpoint`/`decode_checkpoint` work with bytes and `save_checkpoint`/`load_checkpoint` support local files via atomic replacement. The checksum detects accidental corruption. A failed in-process stage restores its starting random position before propagating the error. Checkpoint size includes the full stage ledger.
 
+## Flow audit
+
+`verify_flow` checks one ordered pair using the probabilities the proposal actually uses. `flow_audit` publishes the exact target mass and its one-step destination over the whole finite support, and `audit_moves` adds an actual run's proposal/accept counts and observed states. Target states with positive mass that the sample did not visit are reported as `unvisited` when reachable from the chain start through positive proposal edges, and as `unreachable` when no such path exists.
+
 ## Module map
 
 | Module | Responsibility |
@@ -31,7 +35,7 @@ Seeded runs are reproducible under the declared runtime. The adaptive particle o
 | `annealcensus/bits.py` | Enumerate the finite support and extract active variable indices. |
 | `annealcensus/budget.py` | Keep stage and proposal budgets explicit and distinct. |
 | `annealcensus/config.py` | Particle and mutation controls for one reproducible annealing run. |
-| `annealcensus/detailed_balance.py` | Verify symmetric proposal flows on a selected exact state pair. |
+| `annealcensus/detailed_balance.py` | Check proposal flows on a state pair and audit exact one-step mass movement against actual move counts. |
 | `annealcensus/ess.py` | Effective sample size and monotone incremental weight degeneracy. |
 | `annealcensus/evidence.py` | Combine repeated evidence estimates in linear, rather than logarithmic, units. |
 | `annealcensus/exact.py` | Enumerate the finite reference target for independent posterior validation. |
@@ -46,7 +50,7 @@ Seeded runs are reproducible under the declared runtime. The adaptive particle o
 | `annealcensus/population.py` | Immutable particles with initial ancestor identities and normalized weights. |
 | `annealcensus/potentials.py` | Binary energy with distinct pair factors and bounded finite coefficients. |
 | `annealcensus/priors.py` | Product Bernoulli priors with exact support and independent sampling. |
-| `annealcensus/proposal.py` | Single-bit and optional two-bit symmetric neighborhood proposals. |
+| `annealcensus/proposal.py` | Single-bit, optional two-bit symmetric, or caller-declared state- and temperature-dependent neighborhood proposals. |
 | `annealcensus/randomness.py` | Derive reproducible random substreams for independently repeated estimates. |
 | `annealcensus/replicas.py` | Repeat annealing on independent stable seeds and report actual completions. |
 | `annealcensus/resample.py` | Systematic and stratified resampling in source-particle order. |
