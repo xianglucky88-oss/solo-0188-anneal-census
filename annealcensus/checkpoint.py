@@ -11,13 +11,27 @@ from tempfile import NamedTemporaryFile
 from .checkpoint_validation import restore_random, validate_result
 from .ledger import Stage
 from .population import Population
+from .proposal import describe as describe_proposal
 from .session import AnnealSession
 
 
 def _json_scalar(value):
     if isinstance(value, Fraction):
         return {'numerator': value.numerator, 'denominator': value.denominator}
+    if isinstance(value, tuple):
+        return list(value)
+    if isinstance(value, dict):
+        return {str(key): _json_scalar(item) for key, item in value.items()}
+    if callable(value) or hasattr(value, '__dataclass_fields__'):
+        return _proposal_description(value)
     raise TypeError(f'unsupported checkpoint value: {type(value).__name__}')
+
+
+def _proposal_description(value):
+    try:
+        return describe_proposal(value)
+    except (TypeError, ValueError):
+        return {'kind': type(value).__name__}
 
 
 def _canonical(value):

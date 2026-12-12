@@ -8,11 +8,19 @@ def verify(result, config):
     if len(result.stages) > config.budget.stages:
         return False
     for record in result.stages:
+        attempted = sum(move.attempted for move in record.directions)
+        accepted = sum(move.accepted for move in record.directions)
         if not (record.lower == lower < record.upper <= 1 and
                 record.conditional_fraction + 1e-10 >= config.schedule.fraction and
                 1-1e-9 <= record.effective_after_weighting <= config.particles and
                 record.proposed == config.particles * config.sweeps and
                 0 <= record.accepted <= record.proposed and 1 <= record.distinct_ancestors <= parent_count):
+            return False
+        if not (record.accepted == accepted and
+                attempted + record.unoffered + record.self_targeted == record.proposed and
+                record.stayed + record.accepted == record.proposed):
+            return False
+        if any(move.source == move.destination for move in record.directions):
             return False
         lower, parent_count = record.upper, record.distinct_ancestors
         total += record.proposed

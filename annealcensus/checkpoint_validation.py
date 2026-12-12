@@ -44,8 +44,19 @@ def validate_result(session):
         if (not 0 <= record.conditional_fraction <= 1 + 1e-10 or
                 type(record.resampled) is not bool or
                 record.resampled != (record.effective_after_weighting < config.resample_below * config.particles) or
-                any(type(n) is not int for n in (record.proposed, record.accepted, record.distinct_ancestors))):
+                any(type(n) is not int or n < 0 for n in (record.proposed, record.accepted,
+                                                          record.distinct_ancestors, record.stayed,
+                                                          record.unoffered, record.self_targeted)) or
+                0 > record.stayed or record.unoffered > record.proposed or
+                record.self_targeted > record.proposed):
             raise ValueError('checkpoint contains an invalid stage receipt')
+        for move in record.directions:
+            if (type(move.source) is not int or type(move.destination) is not int or
+                    not 0 <= move.source < 1 << target.width or
+                    not 0 <= move.destination < 1 << target.width or
+                    any(type(n) is not int for n in (move.attempted, move.accepted)) or
+                    not 0 <= move.accepted <= move.attempted):
+                raise ValueError('checkpoint contains an invalid direction receipt')
     if not stages and (population.ancestors != tuple(range(config.particles)) or
                        population.log_weights != uniform(config.particles)):
         raise ValueError('checkpoint initial population has invalid weights or ancestry')

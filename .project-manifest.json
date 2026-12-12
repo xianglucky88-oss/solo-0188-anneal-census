@@ -68,7 +68,7 @@
     {
       "id": "detailed_balance",
       "path": "annealcensus/detailed_balance.py",
-      "responsibility": "Verify symmetric proposal flows on a selected exact state pair.",
+      "responsibility": "Verify directed proposal flows and report the covered run configuration.",
       "entries": [
         "verify_flow"
       ]
@@ -117,7 +117,7 @@
     {
       "id": "kernel",
       "path": "annealcensus/kernel.py",
-      "responsibility": "Metropolis mutation invariant for the current tempered target.",
+      "responsibility": "Metropolis-Hastings mutation invariant for the current tempered target and declared directions.",
       "entries": [
         "acceptance",
         "mutate"
@@ -126,7 +126,7 @@
     {
       "id": "ledger",
       "path": "annealcensus/ledger.py",
-      "responsibility": "Separate the pre-resampling ESS, mutation work and evidence by stage.",
+      "responsibility": "Separate the pre-resampling ESS, mutation work, directed attempts and evidence by stage.",
       "entries": [
         "Stage",
         "Result"
@@ -191,7 +191,7 @@
     {
       "id": "proposal",
       "path": "annealcensus/proposal.py",
-      "responsibility": "Single-bit and optional two-bit symmetric neighborhood proposals.",
+      "responsibility": "Symmetric neighborhood and caller-declared directional proposals.",
       "entries": [
         "Proposal"
       ]
@@ -202,6 +202,16 @@
       "responsibility": "Derive reproducible random substreams for independently repeated estimates.",
       "entries": [
         "stream"
+      ]
+    },
+    {
+      "id": "reachability",
+      "path": "annealcensus/reachability.py",
+      "responsibility": "Classify visited, unvisited and unreachable target states from a start under the declared move rules.",
+      "entries": [
+        "graph",
+        "reachable",
+        "receipt"
       ]
     },
     {
@@ -257,7 +267,7 @@
     {
       "id": "statistics",
       "path": "annealcensus/statistics.py",
-      "responsibility": "Report where the annealing work was spent and whether resampling dominated.",
+      "responsibility": "Report where the annealing work was spent, directed attempts and whether resampling dominated.",
       "entries": [
         "accounting"
       ]
@@ -430,6 +440,28 @@
         "population",
         "ledger",
         "randomness"
+      ]
+    },
+    {
+      "id": "directions",
+      "name": "按状态和温度声明提议方向",
+      "entry": "anneal",
+      "success": "定向尝试与完成、停留和不提供方向的尝试可核验，单向流与零质量状态可区分",
+      "failure": "未声明方向的提议按对称处理；单向方向不得假装可逆",
+      "verification": "python3 -m annealcensus.demo directions",
+      "steps": [
+        "按状态和温度声明提议机会",
+        "用 Metropolis-Hastings 修正并记录定向账本",
+        "核对可逆流并区分未访问与不可达状态"
+      ],
+      "module_ids": [
+        "proposal",
+        "kernel",
+        "stage",
+        "ledger",
+        "detailed_balance",
+        "reachability",
+        "statistics"
       ]
     }
   ],

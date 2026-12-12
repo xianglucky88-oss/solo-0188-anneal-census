@@ -15,7 +15,10 @@ def advance(target, population, lower, upper, scores, config, random):
     resampled = ess < config.resample_below * len(weights)
     if resampled:
         corrected, _ = resample(corrected, random, config.resampling)
-    moved, accepted = mutate(target, corrected, upper, config.proposal, config.sweeps, random)
+    moved, directions, stayed, unoffered, self_targeted = mutate(
+        target, corrected, upper, config.proposal, config.sweeps, random)
     record = Stage(lower, upper, increment, fraction, ess, resampled, config.sweeps * len(weights),
-                   accepted, len(set(moved.ancestors)))
+                   sum(entry[3] for entry in directions), len(set(moved.ancestors)),
+                   directions=directions, stayed=stayed, unoffered=unoffered,
+                   self_targeted=self_targeted)
     return moved, record

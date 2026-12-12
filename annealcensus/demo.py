@@ -9,7 +9,8 @@ from .exact import exact
 from .genealogy import lineage
 from .mode_mass import mass
 from .partition import split
-from .proposal import Proposal
+from .proposal import Directions, Proposal
+from .reachability import receipt
 from .replicas import repeat
 from .sensitivity import moments
 from .statistics import accounting
@@ -70,6 +71,46 @@ def run(name):
         resumed = decode_checkpoint(model, controls, encode_checkpoint(session))
         assert resumed.advance() == anneal(model, controls, seed=13)
         print(resumed.result.reason, len(resumed.result.stages))
+    elif name == 'directions':
+        # Asymmetric but reversible opportunities: the two directions of every
+        # edge are offered with different weights.
+        def skewed(source, width, temperature):
+            offers = {}
+            for bit in range(width):
+                destination = source ^ (1 << bit)
+                offers[destination] = 3.0 if not (source >> bit) & 1 else 1.0
+            return offers
+        model = target()
+        controls = Config(particles=1000, proposal=Directions(skewed))
+        result = anneal(model, controls, seed=6)
+        assert result.complete and verify(result, controls)
+        errors = compare(model, result)
+        assert abs(errors['log_evidence_error']) < .25 and errors['max_bit_error'] < .10
+        # Directed receipts are conserved; each offer appears in both directions.
+        for stage in result.stages:
+            assert sum(move.attempted for move in stage.directions) + stage.unoffered == stage.proposed
+            assert stage.stayed + stage.accepted == stage.proposed
+        for source, destination in result.directions:
+            assert (destination, source) in result.directions
+        flow = verify_flow(model, 0, 1, .7, controls.proposal, config=controls)
+        assert flow.reversible and flow.balanced and flow
+        assert flow.covers['proposal']['kind'] == 'declared-directions'
+        assert flow.covers['particles'] == controls.particles
+        # A one-way edge is reported as such, and the unreachable sink stays
+        # distinguishable from a state the run simply has not visited yet.
+        flat = Target(Prior((.5, .5)), Potential((0.0, 0.0)))
+
+        def one_way(source, width, temperature):
+            return {0: {1: 1.0}, 1: {2: 1.0}}.get(source, {})
+        edges = Directions(one_way)
+        one = verify_flow(flat, 0, 1, 1.0, edges)
+        assert not one.reversible and one.one_way == (0, 1)
+        ring = anneal(flat, Config(particles=200, proposal=edges), seed=2)
+        here = receipt(flat, ring, start=0)
+        assert here['classify'](0) == 'visited'
+        assert here['classify'](3) == 'unreachable'
+        assert here['classify'](2) in ('unvisited', 'visited')
+        print(accounting(result), errors)
     else:
         raise ValueError(name)
 

@@ -23,7 +23,7 @@ class AnnealSession:
 
     @property
     def result(self):
-        return Result(self._temperature, self._population, tuple(self._records), self._reason)
+        return Result(self._temperature, self._population, tuple(self._records), self._reason, self._config)
 
     def _stop(self):
         if self._temperature == 1:
